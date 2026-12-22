@@ -34,3 +34,4 @@
 - 2026-10-22: 人を呼ぶ導線を強化。無料ツール5つのページに「このツールを使う記事」と自社商品カード(ツールを使った人が次に使う道具)を追加。Honest Headers のカードに Pro($9、Gumroad)の案内を追加(今までサイトから Pro へ行く道がなかった)。英語トップに「ModHeaderから乗り換える人へ」の入口を追加。全ページに og:url・og:site_name・twitter:card(SNSで共有されたときの表示)を追加。
 - 2026-10-23: 英語記事「PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35: check which PHP version your site runs」を公開(E28)。出典: php.net のセキュリティ告知(2026-10-21)。GitHubの個別アドバイザリとPHPマニュアルは自動実行中に開けなかったので出典に入れていない。check_en.py の出典OKに php.net を追加。チェックは2回目で合格(1回目は出典1本で不足)。
 - 2026-12-22: 英語記事「HttpOnly and Secure cookie attributes: what each one blocks, and what it leaves open」を公開(E10)。出典: MDN(Set-Cookie、Secure cookie configuration)。OWASPのページは自動実行中に開けなかったので出典に入れていない。チェックは1回で合格。
+- 2026-12-23: 英語記事は公開できませんでした。公式ページ(RFC・MDN・nginx)を開く許可が自動実行中に下りず、事実を確認できなかったため。E11・E13・E17を保留にしました(次回やり直します)。
