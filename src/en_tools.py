@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("sri-hash-generator", "SRI hash generator (integrity for CDN scripts)",
+     "Choose a script or stylesheet file and get its integrity=\"sha384-...\" value and the full tag with crossorigin. A bookmark lists which CDN files on your own page have no integrity. Nothing is uploaded."),
     ("csp-builder", "CSP builder (Report-Only first, then enforce)",
      "List where your scripts, styles and images come from, or click a bookmark on your own page to fill it in. Get a Report-Only header to test first, then the enforcing one, for nginx, Apache and PHP."),
     ("mixed-content-finder", "Mixed content finder (http:// on an HTTPS page)",
@@ -495,4 +497,68 @@ $("r").innerHTML=m}catch(e){$("r").innerHTML='<p class="score">Could not read th
 </script>'''.replace("BOOKMARK", html.escape(CSP_BM, quote=True))
 
 
-BODIES = {"csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+SRI_BM = ("javascript:(function(){var o=location.origin,l=[];"
+          "document.querySelectorAll('script[src],link[href]').forEach(function(e){var t=e.tagName.toLowerCase(),r=(e.getAttribute('rel')||'').toLowerCase();"
+          "if(t==='link'&&!/(^|\\s)(stylesheet|preload|modulepreload)(\\s|$)/.test(r))return;var u;try{u=new URL(t==='script'?e.src:e.href)}catch(x){return}"
+          "if(u.origin===o||!/^https?:$/.test(u.protocol))return;l.push([t,u.href,e.hasAttribute('integrity')?1:0,e.hasAttribute('crossorigin')?1:0])});"
+          "window.open('https://honestheaders.github.io/honest-guide/en/tools/sri-hash-generator/#s='+encodeURIComponent(JSON.stringify({o:o,l:l.slice(0,100)})))})()")
+
+SRI = r'''<h1>SRI hash generator</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>Subresource Integrity (SRI) lets the browser refuse a CDN script or stylesheet that has changed. Choose the exact file you load, and this page writes the <code>integrity="sha384-…"</code> value and the full <code>&lt;script&gt;</code> or <code>&lt;link&gt;</code> tag with <code>crossorigin="anonymous"</code>. The hash is made in your browser; the file is not uploaded.</p></div>
+<div class="tool">
+<label for="f">The file (most exact: the same bytes the CDN serves)</label>
+<input type="file" id="f" style="display:block;margin-top:4px">
+<label for="h" style="margin-top:10px;display:block">Or paste its text (hashed as UTF-8; line endings must match the real file)</label>
+<textarea id="h" spellcheck="false" placeholder="alert('Hello, world.');"></textarea>
+<label for="alg">Hash</label>
+<select id="alg"><option value="SHA-384" selected>sha384 (common choice)</option><option value="SHA-256">sha256</option><option value="SHA-512">sha512</option></select>
+<label for="u">The file's address (optional, to build the tag)</label>
+<input type="text" id="u" spellcheck="false" placeholder="https://cdn.example.com/lib.min.js">
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Make the hash</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="own-site">Which tags on my page need it?</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">List my CDN files</a></li>
+<li>Open a page of your own site and click it. It lists the scripts and stylesheets that page loads from other sites, and shows which ones have no <code>integrity</code> or no <code>crossorigin</code>. The list travels after the <code>#</code>, which browsers do not send to any server. It does not download the files.</li></ol>
+<div id="b" aria-live="polite"></div>
+<h2 id="rules">Rules that make SRI work</h2>
+<ul><li>It works on <code>&lt;script&gt;</code> and on <code>&lt;link&gt;</code> with <code>rel="stylesheet"</code>, <code>"preload"</code> or <code>"modulepreload"</code>.</li>
+<li>Allowed hashes: sha256, sha384, sha512. If you list several, the browser uses only the strongest kind and ignores the rest.</li>
+<li>A file from another site needs <code>crossorigin="anonymous"</code> on the tag, and the server must send <code>Access-Control-Allow-Origin</code>. MDN says a <code>no-cors</code> request with <code>integrity</code> will always fail.</li>
+<li>If the file does not match, the browser refuses it and returns a network error: the script does not run, the stylesheet is not applied. So pin an exact version (<code>lib@1.2.3</code>), not a "latest" address that changes.</li></ul>
+<p>To also limit which sites may serve scripts at all, add a Content-Security-Policy: <a href="BASE/tools/csp-builder/">CSP builder</a>.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Files that change on every request or are generated per user (analytics loaders, ad tags). A fixed hash will block them when they change.</li>
+<li>Files on your own site only. SRI is mainly for files on servers you do not control.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-22)</h2>
+<ul><li>MDN, Subresource Integrity: <a href="https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity">https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity</a></li>
+<li>W3C, Subresource Integrity (Working Draft, 20 March 2026): <a href="https://www.w3.org/TR/sri-2/">https://www.w3.org/TR/sri-2/</a></li>
+<li>MDN, SubtleCrypto.digest() (how this page makes the hash): <a href="https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest">https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function b64(buf){var s="",a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+function cp(id){var b=document.querySelector('[data-t="'+id+'"]');navigator.clipboard.writeText($(id).textContent).then(function(){b.textContent="Copied"})}
+function out(bytes,name){var alg=$("alg").value;
+if(!window.crypto||!crypto.subtle){$("r").innerHTML='<p class="score">This browser cannot make hashes here (it needs an https page).</p>';return}
+crypto.subtle.digest(alg,bytes).then(function(d){var v=alg.toLowerCase().replace("-","")+"-"+b64(d),u=$("u").value.trim(),h='<p class="score">integrity value'+(name?' for '+esc(name):'')+'</p><pre id="o1">'+esc(v)+'</pre><button class="btn ghost" data-t="o1" type="button">Copy</button>';
+if(u){var css=/\.css([?#]|$)/i.test(u),bad=!/^https:\/\//i.test(u),tag=css?'<link rel="stylesheet" href="'+u+'" integrity="'+v+'" crossorigin="anonymous">':'<script src="'+u+'" integrity="'+v+'" crossorigin="anonymous"></'+'script>';
+if(bad)h+='<ul class="res"><li class="ng"><b>✕ Not an https:// address</b>Use the https:// address of the file.</li></ul>';
+if(/latest|@\d+(\/|$)|@\d+\.\d+(\/|$)/i.test(u))h+='<ul class="res"><li class="info"><b>△ The address may change</b>It looks like a "latest" or partial version. When the file changes, the hash stops matching and the browser blocks it. Pin the full version.</li></ul>';
+h+='<p class="score">The tag</p><pre id="o2">'+esc(tag)+'</pre><button class="btn ghost" data-t="o2" type="button">Copy</button>'}
+h+='<p class="note">Check it with the command line too: <code>curl -s THE-URL | openssl dgst -'+alg.toLowerCase().replace("-","")+' -binary | openssl base64 -A</code></p>';
+$("r").innerHTML=h;document.querySelectorAll("#r [data-t]").forEach(function(b){b.onclick=function(){cp(b.getAttribute("data-t"))}})})}
+function run(){var f=$("f").files[0];if(f){f.arrayBuffer().then(function(a){out(a,f.name)});return}
+var t=$("h").value;if(!t){$("r").innerHTML='<p class="score">Choose a file or paste its text first.</p>';return}
+out(new TextEncoder().encode(t),"")}
+$("go").onclick=run;
+$("ex").onclick=function(){$("f").value="";$("h").value="alert('Hello, world.');";$("u").value="https://cdn.example.com/hello.js";$("alg").value="SHA-384";run()};
+if(location.hash.indexOf("#s=")===0){try{var d=JSON.parse(decodeURIComponent(location.hash.slice(3))),l=d.l||[];history.replaceState(null,"",location.pathname);
+var h='<p class="score">'+esc(d.o||"Your page")+' loads '+l.length+' script'+(l.length===1?'':'s')+' or stylesheet'+(l.length===1?'':'s')+' from other sites.</p>';
+if(l.length){h+='<ul class="res">'+l.map(function(x){var ok=x[2]&&x[3];return '<li class="'+(ok?'ok':'ng')+'"><b>'+(ok?'✓ Has integrity and crossorigin':'✕ Missing '+[x[2]?'':'integrity',x[3]?'':'crossorigin'].filter(Boolean).join(' and '))+': &lt;'+esc(x[0])+'&gt;</b><code>'+esc(String(x[1]))+'</code></li>'}).join("")+'</ul><p class="note">For each red one: download that exact file, choose it above, and paste its address to get the tag. Skip files that change on their own (see below).</p>'}
+$("b").innerHTML=h;$("b").scrollIntoView()}catch(e){$("b").innerHTML='<p class="score">Could not read the list from the bookmark.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(SRI_BM, quote=True))
+
+
+BODIES = {"sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
