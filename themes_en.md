@@ -25,7 +25,7 @@ Status: todo / on hold (reason) / published. Work **top to bottom**. Topics are 
 | E11 | Cookie size and count limits | RFC 6265 / 6265bis, MDN | cookies | published |
 | E12 | Add an Authorization header to every request in Chrome (for API testing) | MDN Authorization, declarativeNetRequest | headers | published |
 | E13 | Referrer-Policy values compared | MDN Referrer-Policy, W3C Referrer Policy | checklist | on hold (2026-12-23: official pages could not be fetched, permission was not granted in the unattended run; retry next run) |
-| E14 | Permissions-Policy: turn off camera, mic, geolocation | MDN Permissions-Policy | templates | todo |
+| E14 | Permissions-Policy: turn off camera, mic, geolocation | MDN Permissions-Policy | templates | on hold (2026-12-24: MDN pages could not be fetched, permission was not granted in the unattended run; retry next run) |
 | E15 | X-Frame-Options vs CSP frame-ancestors | MDN, OWASP Clickjacking Cheat Sheet | checklist | todo |
 | E16 | Cross-Origin-Opener-Policy and sign-in popups | MDN COOP | templates | todo |
 | E17 | Security headers on nginx: add_header inheritance | nginx official docs | templates | on hold (2026-12-23: official pages could not be fetched, permission was not granted in the unattended run; retry next run) |
