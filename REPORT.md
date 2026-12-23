@@ -35,3 +35,4 @@
 - 2026-10-23: 英語記事「PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35: check which PHP version your site runs」を公開(E28)。出典: php.net のセキュリティ告知(2026-10-21)。GitHubの個別アドバイザリとPHPマニュアルは自動実行中に開けなかったので出典に入れていない。check_en.py の出典OKに php.net を追加。チェックは2回目で合格(1回目は出典1本で不足)。
 - 2026-12-22: 英語記事「HttpOnly and Secure cookie attributes: what each one blocks, and what it leaves open」を公開(E10)。出典: MDN(Set-Cookie、Secure cookie configuration)。OWASPのページは自動実行中に開けなかったので出典に入れていない。チェックは1回で合格。
 - 2026-12-23: 英語記事は公開できませんでした。公式ページ(RFC・MDN・nginx)を開く許可が自動実行中に下りず、事実を確認できなかったため。E11・E13・E17を保留にしました(次回やり直します)。
+- 2026-12-23: 英語記事2本を公開(E11・E12)。Museの下書きをチャットのClaudeが出典で確かめて仕上げ、Museのチェックとオーナーの公開OKのあとに公開。「Cookie size and count limits」(出典: RFC 6265 5.3節・6.1節、MDN Using HTTP cookies、Chrome DevTools cookies)、「Send an Authorization header on every API test request」(出典: MDN Authorization・401・Access-Control-Allow-Headers、RFC 6750、Chrome declarativeNetRequest、Honest Headersのソース)。チェックは1回で合格。
