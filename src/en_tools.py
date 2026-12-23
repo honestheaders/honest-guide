@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("certificate-expiry-reminder", "Certificate expiry reminder (paste PEM, get a calendar alert)",
+     "Paste your site's certificate to see its expiry date, days left and the names it covers, then download a calendar reminder for before it runs out. Runs only in your browser."),
     ("sri-hash-generator", "SRI hash generator (integrity for CDN scripts)",
      "Choose a script or stylesheet file and get its integrity=\"sha384-...\" value and the full tag with crossorigin. A bookmark lists which CDN files on your own page have no integrity. Nothing is uploaded."),
     ("csp-builder", "CSP builder (Report-Only first, then enforce)",
@@ -561,4 +563,69 @@ $("b").innerHTML=h;$("b").scrollIntoView()}catch(e){$("b").innerHTML='<p class="
 </script>'''.replace("BOOKMARK", html.escape(SRI_BM, quote=True))
 
 
-BODIES = {"sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+CERT = r'''<h1>Certificate expiry reminder</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>Paste your site's certificate (the text between <code>-----BEGIN CERTIFICATE-----</code> and <code>-----END CERTIFICATE-----</code>). This page reads when it expires, how many days are left and which names it covers, then gives you a calendar file that reminds you before the date. It runs only in your browser.</p></div>
+<div class="tool"><label for="h">Certificate in PEM form (one or several, for example a full chain)</label>
+<textarea id="h" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----&#10;MIIF...&#10;-----END CERTIFICATE-----"></textarea>
+<label for="d">Remind me this many days before</label>
+<select id="d"><option>7</option><option selected>14</option><option>30</option></select>
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Read the certificate</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="get">How to get your certificate</h2>
+<ul><li><b>Command line</b> (replace the name with your own site):<pre><code>openssl s_client -connect your-site.example:443 -servername your-site.example &lt;/dev/null 2&gt;/dev/null | openssl x509</code></pre>Copy everything it prints, including the BEGIN and END lines. Add <code>-noout -enddate</code> after <code>openssl x509</code> to see only the end date.</li>
+<li><b>On the server:</b> the certificate file your web server uses (for example <code>fullchain.pem</code> or <code>cert.pem</code>) is already in this form. Paste only the certificate, never the private key file.</li></ul>
+<h2 id="read">What the results mean</h2>
+<ul><li><b>Not valid after</b> is the last moment the certificate works. The time is in UTC (GMT), as the certificate stores it.</li>
+<li><b>Names covered</b> come from the Subject Alternative Name extension. A name not on the list gets a certificate error, even if the certificate is otherwise valid.</li>
+<li>If you paste a full chain, the first certificate is normally your site's own; the others belong to the issuer and usually expire later.</li></ul>
+<p>Also check the rest of your HTTPS setup: <a href="BASE/tools/mixed-content-finder/">mixed content finder</a> and <a href="BASE/hsts-rollout-max-age-preload/">HSTS max-age and preload: a safe rollout order</a>.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Sites whose certificates renew automatically and are monitored already (many hosts and ACME clients do this). The reminder is for renewals that someone does by hand, or as a backup check.</li>
+<li>It does not check whether the certificate is trusted, revoked, or matches your private key. It only reads the dates and names written in it.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-23)</h2>
+<ul><li>RFC 5280, X.509 certificate profile: certificate structure (4.1), validity and UTCTime/GeneralizedTime rules (4.1.2.5), Subject Alternative Name (4.2.1.6): <a href="https://www.rfc-editor.org/rfc/rfc5280">https://www.rfc-editor.org/rfc/rfc5280</a></li>
+<li>RFC 7468, textual encodings, the CERTIFICATE label: <a href="https://www.rfc-editor.org/rfc/rfc7468">https://www.rfc-editor.org/rfc/rfc7468</a></li>
+<li>RFC 5545, iCalendar (the reminder file): <a href="https://www.rfc-editor.org/rfc/rfc5545">https://www.rfc-editor.org/rfc/rfc5545</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function tlv(b,p){var t=b[p],l=b[p+1],o=p+2;if(l&0x80){var n=l&0x7f;if(n<1||n>4)throw 0;l=0;for(var i=0;i<n;i++)l=l*256+b[o+i];o+=n}if(o+l>b.length)throw 0;return{t:t,s:o,e:o+l,n:o+l}}
+function kids(b,x){var a=[],p=x.s;while(p<x.e){var c=tlv(b,p);a.push(c);p=c.n}return a}
+function str(b,x){var s="";for(var i=x.s;i<x.e;i++)s+=String.fromCharCode(b[i]);if(x.t===0x0c){try{s=decodeURIComponent(escape(s))}catch(e){}}return s}
+function oid(b,x){var a=[],v=0;for(var i=x.s;i<x.e;i++){v=v*128+(b[i]&0x7f);if(!(b[i]&0x80)){a.push(v);v=0}}var f=a.shift();return(f<80?Math.floor(f/40)+"."+(f%40):"2."+(f-80))+(a.length?"."+a.join("."):"")}
+function time(b,x){var s=str(b,x),y,r;if(x.t===0x17){y=+s.slice(0,2);y+=y>=50?1900:2000;r=s.slice(2)}else{y=+s.slice(0,4);r=s.slice(4)}
+return new Date(Date.UTC(y,+r.slice(0,2)-1,+r.slice(2,4),+r.slice(4,6),+r.slice(6,8),+(r.slice(8,10)||0)))}
+function name(b,x){var o={};kids(b,x).forEach(function(set){kids(b,set).forEach(function(atv){var k=kids(b,atv),id=oid(b,k[0]);if(id==="2.5.4.3"&&!o.cn)o.cn=str(b,k[1]);if(id==="2.5.4.10"&&!o.o)o.o=str(b,k[1])})});return o}
+function parse(b){var c=kids(b,tlv(b,0)),t=kids(b,c[0]),i=0;if(t[0].t===0xa0)i=1;
+var iss=name(b,t[i+2]),v=kids(b,t[i+3]),sub=name(b,t[i+4]),san=[];
+t.slice(i+6).forEach(function(x){if(x.t!==0xa3)return;kids(b,kids(b,x)[0]).forEach(function(ext){var k=kids(b,ext);if(oid(b,k[0])!=="2.5.29.17")return;var os=k[k.length-1];
+kids(b,tlv(b,os.s)).forEach(function(g){if(g.t===0x82)san.push(str(b,g));else if(g.t===0x87){var a=[];for(var j=g.s;j<g.e;j++)a.push(b[j]);san.push(a.length===4?a.join("."):a.map(function(n){return("0"+n.toString(16)).slice(-2)}).join("").replace(/(.{4})(?!$)/g,"$1:"))}})})});
+return{iss:iss,sub:sub,nb:time(b,v[0]),na:time(b,v[1]),san:san}}
+function ymd(d){return d.toISOString().slice(0,10).replace(/-/g,"")}
+function ics(c,days){var na=c.na,end=new Date(na.getTime()+864e5),who=c.sub.cn||c.san[0]||"certificate",now=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+return["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Honest Tools//Certificate reminder//EN","BEGIN:VEVENT","UID:"+ymd(na)+"-"+who.replace(/[^A-Za-z0-9.-]/g,"")+"@honest-guide","DTSTAMP:"+now,
+"DTSTART;VALUE=DATE:"+ymd(na),"DTEND;VALUE=DATE:"+ymd(end),"SUMMARY:Certificate expires: "+who.replace(/[,;\\]/g," "),"DESCRIPTION:Not valid after "+na.toISOString().replace(".000","")+" (UTC). Renew before this date.",
+"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Renew the certificate for "+who.replace(/[,;\\]/g," "),"TRIGGER:-P"+days+"D","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n")+"\r\n"}
+function run(){var t=$("h").value,blocks=t.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g),days=+$("d").value;
+if(/PRIVATE KEY-----/.test(t)){$("h").value="";$("r").innerHTML='<p class="score">That was a private key. It has been cleared from the box. Paste only the certificate, and keep the key secret.</p>';return}
+if(!blocks){$("r").innerHTML='<p class="score">No certificate found. It must start with -----BEGIN CERTIFICATE-----.</p>';return}
+var h="",now=Date.now();blocks.slice(0,10).forEach(function(bl,n){var c;
+try{var raw=atob(bl.replace(/-----(BEGIN|END) CERTIFICATE-----/g,"").replace(/\s+/g,"")),b=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);c=parse(b)}
+catch(e){h+='<ul class="res"><li class="ng"><b>✕ Certificate '+(n+1)+' could not be read</b>Check that it was copied completely.</li></ul>';return}
+var left=Math.floor((c.na-now)/864e5),life=Math.round((c.na-c.nb)/864e5),cls=left<0?"ng":left<=days?"info":"ok",
+msg=left<0?"Expired "+(-left)+" day"+(left===-1?"":"s")+" ago":c.nb>now?"Not valid yet":left+" day"+(left===1?"":"s")+" left";
+h+='<h3>'+(blocks.length>1?'Certificate '+(n+1)+(n===0?' (normally your site)':'')+': ':'')+esc(c.sub.cn||c.san[0]||"(no common name)")+'</h3><ul class="res">'+
+'<li class="'+cls+'"><b>'+(cls==="ok"?"✓ ":cls==="ng"?"✕ ":"△ ")+msg+'</b>Not valid after '+esc(c.na.toISOString().replace(".000Z"," UTC").replace("T"," "))+'</li>'+
+'<li><b>Valid from</b>'+esc(c.nb.toISOString().replace(".000Z"," UTC").replace("T"," "))+' (a '+life+'-day certificate)</li>'+
+'<li><b>Issued by</b>'+esc([c.iss.cn,c.iss.o].filter(Boolean).join(", ")||"(not shown)")+'</li>'+
+'<li><b>Names covered ('+c.san.length+')</b>'+(c.san.length?c.san.map(function(s){return '<code>'+esc(s)+'</code>'}).join(" "):(n===0?'None listed. Browsers check the Subject Alternative Name list, so this certificate will not work for a website.':'None. That is normal for an issuer (CA) certificate.'))+'</li></ul>';
+if(left>=0&&n===0)h+='<button class="btn" id="ics" type="button">Download the reminder (.ics, '+days+' days before)</button><p class="note">Open the file to add it to Google Calendar, Apple Calendar or Outlook. It is made in your browser.</p>';
+if(n===0)window.__c=c});
+$("r").innerHTML=h;var btn=$("ics");if(btn)btn.onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics(window.__c,days)],{type:"text/calendar"}));a.download="certificate-reminder.ics";document.body.appendChild(a);a.click();a.remove()}}
+$("go").onclick=run;
+})();
+</script>'''
+
+
+BODIES = {"certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
