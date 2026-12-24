@@ -11,11 +11,11 @@ Get notified when a web page changes. A small, private Chrome extension: no acco
 ### Pro (one-time purchase, optional)
 
 - Up to 200 pages (free: 5)
-- Checks as often as every 5 minutes (free: every hour)
+- Checks as often as every 5 minutes (free: every hour or less often)
 - Alert only when a word **appears** or **disappears** ("In stock", "Applications open")
 - Keep the last 10 versions and compare any two
 
-Pro is unlocked with a key you type in the options page. The key is checked on your own computer (SHA-256 compare in `lib/license.js`); nothing is sent anywhere. Keys are sold on [Gumroad](https://honesttools.gumroad.com/).
+Pro is unlocked with a key you type in the options page. The key is checked on your own computer (SHA-256 compare in `lib/license.js`); nothing is sent anywhere. Keys are sold in the Honest Tools shop on [Gumroad](https://honesttools.gumroad.com/).
 
 ## What it does on the network
 
