@@ -26,9 +26,9 @@ Status: todo / on hold (reason) / published. Work **top to bottom**. Topics are 
 | E12 | Add an Authorization header to every request in Chrome (for API testing) | MDN Authorization, declarativeNetRequest | headers | published |
 | E13 | Referrer-Policy values compared | MDN Referrer-Policy, W3C Referrer Policy | checklist | on hold (2026-12-23: official pages could not be fetched, permission was not granted in the unattended run; retry next run) |
 | E14 | Permissions-Policy: turn off camera, mic, geolocation | MDN Permissions-Policy | templates | on hold (2026-12-24: MDN pages could not be fetched, permission was not granted in the unattended run; retry next run) |
-| E15 | X-Frame-Options vs CSP frame-ancestors | MDN, OWASP Clickjacking Cheat Sheet | checklist | todo |
+| E15 | X-Frame-Options vs CSP frame-ancestors | MDN, OWASP Clickjacking Cheat Sheet | checklist | on hold (2026-12-25: MDN and OWASP pages could not be fetched, permission was not granted in the unattended run; retry next run) |
 | E16 | Cross-Origin-Opener-Policy and sign-in popups | MDN COOP | templates | todo |
 | E17 | Security headers on nginx: add_header inheritance | nginx official docs | templates | on hold (2026-12-23: official pages could not be fetched, permission was not granted in the unattended run; retry next run) |
-| E18 | Security headers on Vercel (vercel.json headers) | Vercel docs | templates | todo |
+| E18 | Security headers on Vercel (vercel.json headers) | Vercel docs | templates | on hold (2026-12-25: Vercel docs could not be fetched, permission was not granted in the unattended run; retry next run) |
 | E19 | Security headers on Cloudflare (Transform Rules) | Cloudflare docs | templates | todo |
 | E20 | Delete cookies for one site only in Chrome | Chrome Help, DevTools docs | cookies | todo |
