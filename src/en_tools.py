@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("security-txt-generator", "security.txt generator and checker (RFC 9116)",
+     "Fill in a form to get a security.txt with the required Contact and Expires fields, or check your own site's file with one click. Runs only in your browser."),
     ("certificate-expiry-reminder", "Certificate expiry reminder (paste PEM, get a calendar alert)",
      "Paste your site's certificate to see its expiry date, days left and the names it covers, then download a calendar reminder for before it runs out. Runs only in your browser."),
     ("sri-hash-generator", "SRI hash generator (integrity for CDN scripts)",
@@ -628,4 +630,99 @@ $("go").onclick=run;
 </script>'''
 
 
-BODIES = {"certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+SEC_BM = ("javascript:(function(){var u=location.origin+'/.well-known/security.txt';fetch(u,{cache:'no-store',redirect:'follow'}).then(function(r){return r.text().then(function(t){"
+          "window.open('https://honestheaders.github.io/honest-guide/en/tools/security-txt-generator/#s='+encodeURIComponent(JSON.stringify({u:u,f:r.url,st:r.status,ct:r.headers.get('content-type')||'',t:t.slice(0,6000)})))})})"
+          ".catch(function(e){alert('Could not read '+u+': '+e)})})()")
+
+SECTXT = r'''<h1>security.txt generator and checker</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>A <code>security.txt</code> file tells people who find a security problem on your site how to reach you. RFC 9116 requires two fields, <code>Contact</code> and <code>Expires</code>, and the file goes at <code>https://your-site/.well-known/security.txt</code> as plain text. Fill in the form to get the file, or check the one you already have. It runs only in your browser.</p></div>
+<div class="tool">
+<label for="site">Your site (for the Canonical line)</label>
+<input type="text" id="site" spellcheck="false" placeholder="https://your-site.example">
+<label for="c">Contact, one per line, most preferred first (required): <code>mailto:</code>, <code>https://</code> or <code>tel:</code></label>
+<textarea id="c" spellcheck="false" style="min-height:70px" placeholder="mailto:security@your-site.example"></textarea>
+<label for="ex">Expires (required; RFC 9116 recommends less than a year ahead)</label>
+<input type="text" id="ex" spellcheck="false" placeholder="2027-11-30">
+<label for="po">Policy (optional, https:// page about how you handle reports)</label>
+<input type="text" id="po" spellcheck="false">
+<label for="en">Encryption (optional, https:// address of your OpenPGP key, not the key itself)</label>
+<input type="text" id="en" spellcheck="false">
+<label for="ac">Acknowledgments (optional, https://)</label>
+<input type="text" id="ac" spellcheck="false">
+<label for="la">Preferred-Languages (optional, for example <code>en, ja</code>)</label>
+<input type="text" id="la" spellcheck="false">
+<label for="hi">Hiring (optional, https://)</label>
+<input type="text" id="hi" spellcheck="false">
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Make security.txt</button><button class="btn ghost" id="exb" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="check">Check the file you already have</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">Check my security.txt</a></li>
+<li>Open any page of your own site and click it. It reads <code>/.well-known/security.txt</code> from that same site, then opens this page with the file and its content type. The file travels after the <code>#</code>, which browsers do not send to any server.</li></ol>
+<div class="tool"><label for="p">Or paste the file</label><textarea id="p" spellcheck="false" style="min-height:120px" placeholder="Contact: mailto:security@your-site.example&#10;Expires: 2027-11-30T00:00:00Z"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="ck" type="button">Check it</button></div></div>
+<div id="r2" aria-live="polite"></div>
+<h2 id="rules">The rules, in short</h2>
+<ul><li><b>Where:</b> <code>/.well-known/security.txt</code>, served over HTTPS with <code>Content-Type: text/plain; charset=utf-8</code>.</li>
+<li><b>Contact</b> must be present; list several in order of preference. <b>Expires</b> must be present exactly once, as an RFC 3339 date and time. After that date the file is considered stale.</li>
+<li>Every web address in the file must start with <code>https://</code>. Each field goes on its own line, one value per line. Lines starting with <code>#</code> are comments.</li>
+<li><b>Encryption</b> points to a key; the key itself must not be in the file. <b>Preferred-Languages</b> may appear only once.</li>
+<li>RFC 9116 recommends signing the file with an OpenPGP cleartext signature and, if you do, adding a <b>Canonical</b> line. This page does not sign files.</li></ul>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Anyone who wants the file to give permission to test a site. RFC 9116 says having or not having the file is not an authorization to test. Write your rules in a separate Policy page.</li>
+<li>Teams who need a signed file: sign the output with your own OpenPGP key after you download it.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-24)</h2>
+<ul><li>RFC 9116, A File Format to Aid in Security Vulnerability Disclosure: <a href="https://www.rfc-editor.org/rfc/rfc9116">https://www.rfc-editor.org/rfc/rfc9116</a></li>
+<li>RFC 3339, Date and Time on the Internet (the Expires format): <a href="https://www.rfc-editor.org/rfc/rfc3339">https://www.rfc-editor.org/rfc/rfc3339</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var WEB={acknowledgments:1,canonical:1,contact:1,encryption:1,hiring:1,policy:1},KNOWN=["acknowledgments","canonical","contact","encryption","expires","hiring","policy","preferred-languages"];
+function exp(s){var m=/^(\d{4})-(\d{2})-(\d{2})(?:[Tt](\d{2}):(\d{2}):(\d{2})(\.\d+)?([Zz]|[+-]\d{2}:\d{2}))?$/.exec(s.trim());if(!m)return null;var d=new Date(m[4]?s.trim().toUpperCase():s.trim()+"T23:59:59Z");return isNaN(d)?null:d}
+function check(txt,meta){var w=[],f={},lines=txt.replace(/\r/g,"").split("\n"),signed=/^-----BEGIN PGP SIGNED MESSAGE-----/m.test(txt);
+lines.forEach(function(l,i){if(!l.trim()||/^#/.test(l)||/^-----|^Hash:|^[A-Za-z0-9+\/=]{20,}$/.test(l.trim()))return;var m=/^([A-Za-z0-9-]+):\s?(.*)$/.exec(l);
+if(!m){w.push(["ng","Line "+(i+1)+" is not a field","Use Field: value, or start comments with #."]);return}var k=m[1].toLowerCase(),v=m[2].trim();(f[k]=f[k]||[]).push(v);
+if(KNOWN.indexOf(k)<0)w.push(["info","Unknown field: "+m[1],"Allowed, but researchers ignore fields they do not support."]);
+if(WEB[k]&&/^http:\/\//i.test(v))w.push(["ng",m[1]+": "+v,"Web addresses must start with https://."]);
+if(k==="contact"&&!/^(mailto:|https?:\/\/|tel:)/i.test(v))w.push(["ng","Contact: "+v,"Use a URI: mailto:, https:// or tel:."]);
+if(k==="encryption"&&/BEGIN PGP PUBLIC KEY|^-----/i.test(v))w.push(["ng","Encryption contains a key","Put the key's https:// address here, not the key."]);
+if(WEB[k]&&k!=="contact"&&k!=="encryption"&&!/^https:\/\//i.test(v))w.push(["ng",m[1]+": "+v,"Must be an https:// address."]);
+if(v.indexOf(",")>=0&&WEB[k])w.push(["info",m[1]+" has a comma","One value per line: repeat the field instead of listing several."])});
+if(/BEGIN PGP PUBLIC KEY/.test(txt))w.push(["ng","A public key block is in the file","Keys must not be in security.txt. Link to it with Encryption."]);
+if(!f.contact)w.push(["ng","No Contact field","Contact is required."]);
+if(!f.expires)w.push(["ng","No Expires field","Expires is required."]);else if(f.expires.length>1)w.push(["ng","Expires appears "+f.expires.length+" times","It must appear exactly once."]);else{var d=exp(f.expires[0]),now=Date.now();
+if(!d)w.push(["ng","Expires: "+f.expires[0],"Use an RFC 3339 date and time, for example 2027-11-30T00:00:00Z."]);else if(d<now)w.push(["ng","Expired on "+d.toISOString().slice(0,10),"The file is considered stale. Update Expires (and the contacts)."]);
+else{var days=Math.floor((d-now)/864e5);if(days>365)w.push(["info","Expires is "+days+" days away","RFC 9116 recommends less than a year, so the file is reviewed."]);else w.push(["ok","Expires in "+days+" days","Set a reminder to update it before then."])}}
+if(f["preferred-languages"]&&f["preferred-languages"].length>1)w.push(["ng","Preferred-Languages appears more than once","It may appear only once."]);
+if(f.contact)w.push(["ok",f.contact.length+" contact"+(f.contact.length>1?"s":""),"Listed in order of preference."]);
+if(signed&&!f.canonical)w.push(["info","Signed but no Canonical","RFC 9116 recommends a Canonical line in a signed file."]);
+if(!signed)w.push(["info","Not signed","Signing is recommended, not required."]);
+if(meta){if(meta.st!==200)w.unshift(["ng","HTTP "+meta.st+" for "+meta.u,meta.st===404?"No file yet. Make one with the form above and upload it to /.well-known/.":"The file could not be read."]);
+else{if(!/^text\/plain/i.test(meta.ct))w.unshift(["ng","Content-Type: "+(meta.ct||"(none)"),"It must be text/plain; charset=utf-8."]);else if(!/charset=utf-8/i.test(meta.ct))w.unshift(["info","Content-Type: "+meta.ct,"Add charset=utf-8."]);
+if(meta.f&&meta.f!==meta.u)w.unshift(["info","Redirected to "+meta.f,"Allowed, but the /.well-known/ address should serve the file."]);
+if(!/^https:/.test(meta.u))w.unshift(["ng","Not served over HTTPS","security.txt must be fetched with https."]);
+if(f.canonical&&f.canonical.indexOf(meta.u)<0)w.unshift(["info","Canonical does not list "+meta.u,"RFC 9116 says such a file should not be trusted. Add this address as a Canonical line."])}}
+var ng=w.filter(function(x){return x[0]==="ng"}).length;
+return '<p class="score">'+(ng?ng+" problem"+(ng>1?"s":"")+" to fix":"No problems found")+'</p><ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ok"?"✓ ":x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+esc(x[2])+'</li>'}).join("")+'</ul>'}
+function make(){var L=[],site=$("site").value.trim().replace(/\/+$/,""),c=$("c").value.split(/\n/).map(function(s){return s.trim()}).filter(Boolean),ex=$("ex").value.trim(),d=exp(ex);
+c=c.map(function(v){return /^[^:\/\s]+@[^\s]+$/.test(v)?"mailto:"+v:v});
+c.forEach(function(v){L.push("Contact: "+v)});
+if(d)L.push("Expires: "+(/T/i.test(ex)?ex.toUpperCase():d.toISOString().replace(/\.\d+Z$/,"Z")));else if(ex)L.push("Expires: "+ex);
+[["en","Encryption"],["ac","Acknowledgments"],["po","Policy"],["hi","Hiring"]].forEach(function(p){var v=$(p[0]).value.trim();if(v)L.push(p[1]+": "+v)});
+var la=$("la").value.trim();if(la)L.push("Preferred-Languages: "+la.split(/[\s,]+/).filter(Boolean).join(", "));
+if(/^https:\/\//i.test(site))L.push("Canonical: "+site+"/.well-known/security.txt");
+var txt=L.join("\n")+"\n";
+$("r").innerHTML='<pre id="out1">'+esc(txt)+'</pre><div class="row"><button class="btn" id="dl" type="button">Download security.txt</button><button class="btn ghost" id="cp1" type="button">Copy</button></div><p class="note">Upload it to <code>/.well-known/security.txt</code> on your site, then check it with the bookmark below.</p>'+check(txt);
+$("cp1").onclick=function(){navigator.clipboard.writeText(txt).then(function(){$("cp1").textContent="Copied"})};
+$("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));a.download="security.txt";document.body.appendChild(a);a.click();a.remove()}}
+var dflt=new Date(Date.now()+330*864e5).toISOString().slice(0,10);$("ex").value=dflt;
+$("go").onclick=make;
+$("exb").onclick=function(){$("site").value="https://example.com";$("c").value="mailto:security@example.com\nhttps://example.com/report";$("ex").value=dflt;$("po").value="https://example.com/security-policy";$("en").value="";$("ac").value="";$("la").value="en, ja";$("hi").value="";make()};
+$("ck").onclick=function(){var t=$("p").value;$("r2").innerHTML=t.trim()?check(t):'<p class="score">Paste the file first.</p>'};
+if(location.hash.indexOf("#s=")===0){try{var m=JSON.parse(decodeURIComponent(location.hash.slice(3)));history.replaceState(null,"",location.pathname);$("p").value=m.st===200?m.t:"";
+$("r2").innerHTML=m.st===200?'<p class="note">Read from '+esc(m.u)+'</p>'+check(m.t,m):'<p class="score">'+esc(m.u)+' answered HTTP '+esc(String(m.st))+'.</p><p class="note">'+(m.st===404?'There is no file yet. Make one with the form above and upload it to /.well-known/security.txt.':'The file could not be read.')+'</p>';$("r2").scrollIntoView()}catch(e){$("r2").innerHTML='<p class="score">Could not read the file from the bookmark.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(SEC_BM, quote=True))
+
+
+BODIES = {"security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
