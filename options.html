@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honest Page Watch</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon48.png" alt="" width="40" height="40">
+    <div>
+      <h1>Honest Page Watch</h1>
+      <p class="sub" data-i18n="tagline"></p>
+    </div>
+    <span id="plan" class="badge"></span>
+  </header>
+
+  <section class="card" id="changes" hidden>
+    <div class="row-between">
+      <h2 id="chTitle"></h2>
+      <button id="chClose" class="btn" data-i18n="close"></button>
+    </div>
+    <p class="muted" id="chMeta"></p>
+    <p><a id="chOpen" target="_blank" rel="noopener noreferrer" data-i18n="openPage"></a></p>
+    <div id="chDiff" class="diff"></div>
+    <div id="chHistoryWrap" hidden>
+      <h3 data-i18n="history"></h3>
+      <ul id="chHistory" class="history"></ul>
+    </div>
+  </section>
+
+  <section class="card" id="formCard">
+    <h2 id="formTitle" data-i18n="addTitle"></h2>
+    <label class="field"><span data-i18n="fieldUrl"></span>
+      <input id="fUrl" type="url" required data-i18n-placeholder="phUrl"></label>
+    <label class="field"><span data-i18n="fieldName"></span>
+      <input id="fTitle" type="text" maxlength="120" data-i18n-placeholder="phName"></label>
+    <fieldset class="field">
+      <legend data-i18n="fieldWhat"></legend>
+      <label class="radio"><input type="radio" name="mode" value="page" checked> <span data-i18n="modePage"></span></label>
+      <label class="radio"><input type="radio" name="mode" value="contains"> <span data-i18n="modeContains"></span></label>
+      <label class="radio"><input type="radio" name="mode" value="selector"> <span data-i18n="modeSelector"></span></label>
+      <input id="fTarget" type="text" maxlength="500" hidden>
+      <p class="muted" id="targetHelp" hidden></p>
+    </fieldset>
+    <label class="field"><span data-i18n="fieldInterval"></span>
+      <select id="fInterval"></select></label>
+    <label class="check"><input id="fNumbers" type="checkbox"> <span data-i18n="ignoreNumbers"></span></label>
+    <p class="muted indent" data-i18n="ignoreNumbersHelp"></p>
+    <fieldset class="field pro-field">
+      <legend><span data-i18n="fieldKeyword"></span> <span class="badge small">Pro</span></legend>
+      <div class="inline">
+        <select id="fKeywordMode">
+          <option value="appears" data-i18n="kwAppears"></option>
+          <option value="disappears" data-i18n="kwDisappears"></option>
+        </select>
+        <input id="fKeyword" type="text" maxlength="200" data-i18n-placeholder="phKeyword">
+      </div>
+      <p class="muted" data-i18n="keywordHelp"></p>
+    </fieldset>
+    <details>
+      <summary data-i18n="advanced"></summary>
+      <label class="check"><input id="fCookies" type="checkbox"> <span data-i18n="useCookies"></span></label>
+      <p class="muted indent" data-i18n="useCookiesHelp"></p>
+    </details>
+    <p class="muted" data-i18n="permissionNote"></p>
+    <div class="actions">
+      <button id="previewBtn" class="btn" data-i18n="preview"></button>
+      <button id="saveBtn" class="btn primary" data-i18n="startWatching"></button>
+      <button id="cancelEdit" class="btn" hidden data-i18n="cancel"></button>
+    </div>
+    <div id="formResult" class="result"></div>
+    <pre id="previewBox" class="preview" hidden></pre>
+  </section>
+
+  <section class="card">
+    <div class="row-between">
+      <h2 data-i18n="yourWatches"></h2>
+      <button id="checkAll" class="btn" data-i18n="checkAllNow"></button>
+    </div>
+    <p class="muted" id="limitNote"></p>
+    <div id="watchList"></div>
+    <p class="muted" id="emptyNote" data-i18n="emptyList"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="settingsTitle"></h2>
+    <label class="check"><input id="sNotify" type="checkbox"> <span data-i18n="settingNotify"></span></label>
+    <p class="muted" data-i18n="whenChromeClosed"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="backupTitle"></h2>
+    <p class="muted" data-i18n="backupHelp"></p>
+    <div class="actions">
+      <button id="exportBtn" class="btn" data-i18n="exportBtn"></button>
+      <label class="btn"><span data-i18n="importBtn"></span><input id="importFile" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <div id="backupResult" class="result"></div>
+  </section>
+
+  <section class="card pro" id="pro">
+    <h2>Pro <span id="proState" class="badge"></span></h2>
+    <p data-i18n="proIntro"></p>
+    <ul class="pro-list">
+      <li data-i18n="proF1"></li>
+      <li data-i18n="proF2"></li>
+      <li data-i18n="proF3"></li>
+      <li data-i18n="proF4"></li>
+    </ul>
+    <p><a id="buyPro" class="btn primary" target="_blank" rel="noopener noreferrer" data-i18n="buyPro"></a></p>
+    <div class="keyrow">
+      <input id="proKey" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="phKey">
+      <button id="proActivate" class="btn" data-i18n="activate"></button>
+    </div>
+    <div id="proResult" class="result"></div>
+    <p class="muted" data-i18n="proOffline"></p>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="privacyTitle"></h2>
+    <ul class="privacy">
+      <li data-i18n="privacy1"></li>
+      <li data-i18n="privacy2"></li>
+      <li data-i18n="privacy3"></li>
+      <li data-i18n="privacy4"></li>
+    </ul>
+  </section>
+
+  <p class="foot">Honest Page Watch <span id="ver"></span> · Honest Tools ·
+    <a href="https://github.com/honestheaders/" target="_blank" rel="noopener noreferrer" data-i18n="sourceCode"></a></p>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

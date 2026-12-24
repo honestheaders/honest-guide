@@ -1,0 +1,20 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>Honest Page Watch</title></head>
+<body>
+  <header>
+    <img src="icons/icon32.png" alt="" width="24" height="24">
+    <strong>Honest Page Watch</strong>
+    <span id="plan" class="plan"></span>
+  </header>
+  <button id="watchTab" class="btn primary wide" data-i18n="watchThisPage">Watch this page</button>
+  <p id="tabNote" class="note" hidden data-i18n="cannotWatchTab"></p>
+  <ul id="list" class="list"></ul>
+  <p id="empty" class="note" hidden data-i18n="emptyList"></p>
+  <footer>
+    <button id="checkAll" class="btn" data-i18n="checkAllNow">Check all now</button>
+    <button id="openOptions" class="btn" data-i18n="openSettings">Settings</button>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

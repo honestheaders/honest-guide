@@ -1,0 +1,442 @@
+{
+  "extName": {
+    "message": "Honest Page Watch – ページ更新のお知らせ"
+  },
+  "extDescription": {
+    "message": "Webページが変わったら知らせます。アカウント不要・クラウドなし・許可はサイトごと・ソース公開。"
+  },
+  "tagline": {
+    "message": "気になるページが変わったら知らせます。データはすべてこのパソコンの中だけ。"
+  },
+  "planFree": {
+    "message": "無料"
+  },
+  "watchThisPage": {
+    "message": "このページを見張る"
+  },
+  "cannotWatchTab": {
+    "message": "このタブは見張れません。ふつうのWebページ(http/https)を開いてから押してください。"
+  },
+  "emptyList": {
+    "message": "まだ何も見張っていません。ページを開いて「このページを見張る」を押すか、設定画面で追加してください。"
+  },
+  "checkAllNow": {
+    "message": "今すぐ全部確かめる"
+  },
+  "openSettings": {
+    "message": "設定"
+  },
+  "checking": {
+    "message": "確認中…"
+  },
+  "never": {
+    "message": "まだ"
+  },
+  "justNow": {
+    "message": "たった今"
+  },
+  "minutesAgo": {
+    "message": "$n$分前",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "hoursAgo": {
+    "message": "$n$時間前",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "停止中"
+  },
+  "statusNotFound": {
+    "message": "見張っている部分が、今のページに見つかりません"
+  },
+  "statusLittleText": {
+    "message": "文字がほとんど見つかりません。JavaScriptで中身を作るページかもしれず、その場合は読めません。"
+  },
+  "statusChanged": {
+    "message": "変化あり($when$)",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusWaiting": {
+    "message": "最初の確認待ち"
+  },
+  "statusChecked": {
+    "message": "変化なし・$when$に確認",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "errOnlyWeb": {
+    "message": "見張れるのは http / https のページだけです。"
+  },
+  "errNeedTarget": {
+    "message": "見張る文字かCSSセレクターを入れてください。"
+  },
+  "errBadWatch": {
+    "message": "この内容は使えません。"
+  },
+  "errNoPermission": {
+    "message": "このサイトを読むにはChromeの許可が要ります。もう一度押して「許可」を選んでください。"
+  },
+  "errHttp": {
+    "message": "サイトがエラーを返しました"
+  },
+  "errTooBig": {
+    "message": "ページが大きすぎます(8MB超)。"
+  },
+  "errTimeout": {
+    "message": "サイトが30秒以内に答えませんでした。"
+  },
+  "errNetwork": {
+    "message": "ページに届きませんでした"
+  },
+  "errParse": {
+    "message": "ページを読めませんでした。"
+  },
+  "errBadSelector": {
+    "message": "CSSセレクターの書き方が正しくありません。"
+  },
+  "errFreeLimit": {
+    "message": "無料版で見張れるのは$n$ページまでです。Proなら上限なしです。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "errProLimit": {
+    "message": "見張れる数の上限です。"
+  },
+  "notifTitle": {
+    "message": "変化あり: $name$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifChanged": {
+    "message": "見張っているページが変わりました。押すと変わった所を見られます。"
+  },
+  "addTitle": {
+    "message": "ページを見張る"
+  },
+  "editTitle": {
+    "message": "見張りを直す"
+  },
+  "fieldUrl": {
+    "message": "ページのアドレス(URL)"
+  },
+  "phUrl": {
+    "message": "https://example.com/news"
+  },
+  "fieldName": {
+    "message": "名前(自分用)"
+  },
+  "phName": {
+    "message": "例: 市役所のお知らせ"
+  },
+  "fieldWhat": {
+    "message": "見張る所"
+  },
+  "modePage": {
+    "message": "ページ全体"
+  },
+  "modeContains": {
+    "message": "この文字がある部分だけ"
+  },
+  "modeSelector": {
+    "message": "CSSセレクターに合う部分だけ(上級者向け)"
+  },
+  "modeContainsShort": {
+    "message": "「$text$」の部分",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "modeSelectorShort": {
+    "message": "セレクター $sel$",
+    "placeholders": {
+      "sel": {
+        "content": "$1"
+      }
+    }
+  },
+  "phContains": {
+    "message": "例: 在庫切れ"
+  },
+  "containsHelp": {
+    "message": "気になる場所に書いてある言葉(見出しやラベル)を入れてください。その周りだけを比べるので、広告や時計が変わっても知らせません。"
+  },
+  "phSelector": {
+    "message": "例: #price または .news-list"
+  },
+  "selectorHelp": {
+    "message": "合う部分を全部まとめて比べます。"
+  },
+  "fieldInterval": {
+    "message": "確かめる間隔"
+  },
+  "everyMinutes": {
+    "message": "$n$分ごと",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyHours": {
+    "message": "$n$時間ごと",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyDay": {
+    "message": "1日1回"
+  },
+  "ignoreNumbers": {
+    "message": "数字だけの変化は無視する"
+  },
+  "ignoreNumbersHelp": {
+    "message": "時計・閲覧数・今日の日付などが出るページで便利です。"
+  },
+  "fieldKeyword": {
+    "message": "この言葉が…のときだけ知らせる"
+  },
+  "kwAppears": {
+    "message": "現れた"
+  },
+  "kwDisappears": {
+    "message": "消えた"
+  },
+  "phKeyword": {
+    "message": "例: 在庫あり"
+  },
+  "keywordHelp": {
+    "message": "空にすると、どんな変化でも知らせます。"
+  },
+  "kwShort": {
+    "message": "「$w$」のときだけ",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      }
+    }
+  },
+  "advanced": {
+    "message": "詳しい設定"
+  },
+  "useCookies": {
+    "message": "このサイトのログイン情報(Cookie)を送る"
+  },
+  "useCookiesHelp": {
+    "message": "ログインしないと見えないページのときだけ使います。ふだんはオフです。"
+  },
+  "permissionNote": {
+    "message": "Chromeが「このサイトだけ」の許可を聞いてきます。読めるのは許可したサイトの、登録したページだけです。"
+  },
+  "preview": {
+    "message": "試しに読む"
+  },
+  "startWatching": {
+    "message": "見張りを始める"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "cancel": {
+    "message": "やめる"
+  },
+  "previewOk": {
+    "message": "$n$文字を読めました。比べるのは次の文です:",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewNotFound": {
+    "message": "その文字・セレクターがページに見つかりません。"
+  },
+  "added": {
+    "message": "追加しました。最初の確認をしています。"
+  },
+  "saved": {
+    "message": "保存しました。"
+  },
+  "yourWatches": {
+    "message": "見張り中のページ"
+  },
+  "freeLimitNote": {
+    "message": "無料枠 $b$ ページ中 $a$ ページを使用中。",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "overFreeLimit": {
+    "message": "確認しません(無料枠を超えています)"
+  },
+  "seeChanges": {
+    "message": "変わった所を見る"
+  },
+  "checkNow": {
+    "message": "今すぐ確かめる"
+  },
+  "pause": {
+    "message": "止める"
+  },
+  "resume": {
+    "message": "再開"
+  },
+  "edit": {
+    "message": "直す"
+  },
+  "delete": {
+    "message": "削除"
+  },
+  "confirmDelete": {
+    "message": "もう一度押すと削除"
+  },
+  "close": {
+    "message": "閉じる"
+  },
+  "openPage": {
+    "message": "ページを開く"
+  },
+  "changedAt": {
+    "message": "最後に変化を見つけた日時: $when$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "noDiff": {
+    "message": "空白などの違いだけです。"
+  },
+  "history": {
+    "message": "前の版(Pro)"
+  },
+  "compareWith": {
+    "message": "$when$ の版と比べる",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsTitle": {
+    "message": "設定"
+  },
+  "settingNotify": {
+    "message": "変化があったら通知を出す"
+  },
+  "whenChromeClosed": {
+    "message": "確認はChromeが開いている間に動きます。閉じていた間の分は、次にChromeを開いたあとすぐ確かめます。"
+  },
+  "backupTitle": {
+    "message": "バックアップ"
+  },
+  "backupHelp": {
+    "message": "見張りの一覧をファイルに保存したり、別のパソコンで読み込んだりできます。読んだページの中身は入りません。"
+  },
+  "exportBtn": {
+    "message": "ファイルに保存"
+  },
+  "importBtn": {
+    "message": "ファイルから読み込む"
+  },
+  "importTooBig": {
+    "message": "ファイルが大きすぎます。"
+  },
+  "importBad": {
+    "message": "Honest Page Watch のバックアップファイルではありません。"
+  },
+  "importDone": {
+    "message": "$n$件を読み込みました。それぞれ「今すぐ確かめる」を押してサイトを許可してください。",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "proIntro": {
+    "message": "買い切りです。月額なし・アカウントなし。"
+  },
+  "proF1": {
+    "message": "見張るページ数の上限なし(無料は5ページ)"
+  },
+  "proF2": {
+    "message": "最短5分ごとに確認(無料は1時間ごと)"
+  },
+  "proF3": {
+    "message": "「在庫あり」など、言葉が現れた・消えたときだけ知らせる"
+  },
+  "proF4": {
+    "message": "前の10回分を残して見比べる"
+  },
+  "buyPro": {
+    "message": "Proキーを買う"
+  },
+  "phKey": {
+    "message": "キーを貼り付け"
+  },
+  "activate": {
+    "message": "有効にする"
+  },
+  "proOn": {
+    "message": "有効"
+  },
+  "proOff": {
+    "message": "無効"
+  },
+  "proBadKey": {
+    "message": "このキーは使えません。打ち間違いがないか確かめてください。"
+  },
+  "proDone": {
+    "message": "Proが有効になりました。ありがとうございます。"
+  },
+  "proOffline": {
+    "message": "キーはこのパソコンの中で確かめます。どこにも送りません。"
+  },
+  "privacyTitle": {
+    "message": "プライバシー"
+  },
+  "privacy1": {
+    "message": "アカウントなし・クラウドなし・利用状況の収集なし・広告なし。"
+  },
+  "privacy2": {
+    "message": "読みに行くのは、あなたが登録したページだけ(サイトは1つずつ許可)。それ以外のサーバーとは通信しません。"
+  },
+  "privacy3": {
+    "message": "あなたが見ているページの中身は読みません。読んだ文はこのブラウザの中だけに保存します。"
+  },
+  "privacy4": {
+    "message": "見張りを消すと、そのサイトの許可も外します(ほかで使っていなければ)。"
+  },
+  "sourceCode": {
+    "message": "ソースコード"
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "extName": {
+    "message": "Honest Page Watch – Website Change Alerts"
+  },
+  "extDescription": {
+    "message": "Get notified when a web page changes. No account, no cloud, one site permission at a time, open source."
+  },
+  "tagline": {
+    "message": "Tells you when a page you care about changes. Everything stays on this computer."
+  },
+  "planFree": {
+    "message": "Free"
+  },
+  "watchThisPage": {
+    "message": "Watch this page"
+  },
+  "cannotWatchTab": {
+    "message": "This tab can't be watched. Open a normal web page (http or https) first."
+  },
+  "emptyList": {
+    "message": "Nothing watched yet. Open a page and press \"Watch this page\", or add one in Settings."
+  },
+  "checkAllNow": {
+    "message": "Check all now"
+  },
+  "openSettings": {
+    "message": "Settings"
+  },
+  "checking": {
+    "message": "Checking…"
+  },
+  "never": {
+    "message": "never"
+  },
+  "justNow": {
+    "message": "just now"
+  },
+  "minutesAgo": {
+    "message": "$n$ min ago",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "hoursAgo": {
+    "message": "$n$ h ago",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusPaused": {
+    "message": "Paused"
+  },
+  "statusNotFound": {
+    "message": "The part you watch is not on the page right now"
+  },
+  "statusLittleText": {
+    "message": "Very little text found. This page may build its content with JavaScript, which this extension can't read."
+  },
+  "statusChanged": {
+    "message": "Changed $when$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusWaiting": {
+    "message": "Waiting for the first check"
+  },
+  "statusChecked": {
+    "message": "No change · checked $when$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "errOnlyWeb": {
+    "message": "Only http and https pages can be watched."
+  },
+  "errNeedTarget": {
+    "message": "Type the text or the CSS selector to watch."
+  },
+  "errBadWatch": {
+    "message": "This entry is not valid."
+  },
+  "errNoPermission": {
+    "message": "Chrome needs your OK to read this site. Press the button again and choose Allow."
+  },
+  "errHttp": {
+    "message": "The site answered with an error"
+  },
+  "errTooBig": {
+    "message": "The page is too large (over 8 MB)."
+  },
+  "errTimeout": {
+    "message": "The site did not answer within 30 seconds."
+  },
+  "errNetwork": {
+    "message": "Could not reach the page"
+  },
+  "errParse": {
+    "message": "Could not read the page."
+  },
+  "errBadSelector": {
+    "message": "The CSS selector is not valid."
+  },
+  "errFreeLimit": {
+    "message": "The free version watches up to $n$ pages. Pro removes the limit.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "errProLimit": {
+    "message": "You reached the maximum number of watches."
+  },
+  "notifTitle": {
+    "message": "Changed: $name$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "notifChanged": {
+    "message": "The page you watch has changed. Click to see what changed."
+  },
+  "addTitle": {
+    "message": "Watch a page"
+  },
+  "editTitle": {
+    "message": "Edit watch"
+  },
+  "fieldUrl": {
+    "message": "Page address (URL)"
+  },
+  "phUrl": {
+    "message": "https://example.com/news"
+  },
+  "fieldName": {
+    "message": "Name (for you)"
+  },
+  "phName": {
+    "message": "e.g. City office notices"
+  },
+  "fieldWhat": {
+    "message": "What to watch"
+  },
+  "modePage": {
+    "message": "The whole page"
+  },
+  "modeContains": {
+    "message": "Only the part that contains this text"
+  },
+  "modeSelector": {
+    "message": "Only the part matching a CSS selector (advanced)"
+  },
+  "modeContainsShort": {
+    "message": "part with \"$text$\"",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "modeSelectorShort": {
+    "message": "selector $sel$",
+    "placeholders": {
+      "sel": {
+        "content": "$1"
+      }
+    }
+  },
+  "phContains": {
+    "message": "e.g. Out of stock"
+  },
+  "containsHelp": {
+    "message": "Copy a few words that appear in the area you care about (a heading or a label). Only that area is compared, so ads and clocks elsewhere don't cause alerts."
+  },
+  "phSelector": {
+    "message": "e.g. #price or .news-list"
+  },
+  "selectorHelp": {
+    "message": "All elements that match are compared together."
+  },
+  "fieldInterval": {
+    "message": "How often to check"
+  },
+  "everyMinutes": {
+    "message": "Every $n$ minutes",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyHours": {
+    "message": "Every $n$ hours",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "everyDay": {
+    "message": "Once a day"
+  },
+  "ignoreNumbers": {
+    "message": "Ignore changes in numbers"
+  },
+  "ignoreNumbersHelp": {
+    "message": "Useful when a page shows a clock, a visitor counter or today's date."
+  },
+  "fieldKeyword": {
+    "message": "Only tell me when a word…"
+  },
+  "kwAppears": {
+    "message": "appears"
+  },
+  "kwDisappears": {
+    "message": "disappears"
+  },
+  "phKeyword": {
+    "message": "e.g. In stock"
+  },
+  "keywordHelp": {
+    "message": "Leave empty to be told about every change."
+  },
+  "kwShort": {
+    "message": "only when \"$w$\"",
+    "placeholders": {
+      "w": {
+        "content": "$1"
+      }
+    }
+  },
+  "advanced": {
+    "message": "Advanced"
+  },
+  "useCookies": {
+    "message": "Send my login cookies for this site"
+  },
+  "useCookiesHelp": {
+    "message": "Only for pages you can see only when signed in. Off by default."
+  },
+  "permissionNote": {
+    "message": "Chrome will ask you to allow this one site. The extension can read only the sites you allow, and only the pages you add."
+  },
+  "preview": {
+    "message": "Preview"
+  },
+  "startWatching": {
+    "message": "Start watching"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "previewOk": {
+    "message": "Read $n$ characters. This is what will be compared:",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "previewNotFound": {
+    "message": "That text or selector was not found on the page."
+  },
+  "added": {
+    "message": "Added. The first check is running now."
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "yourWatches": {
+    "message": "Your watches"
+  },
+  "freeLimitNote": {
+    "message": "$a$ of $b$ free watches used.",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "overFreeLimit": {
+    "message": "not checked (over the free limit)"
+  },
+  "seeChanges": {
+    "message": "See changes"
+  },
+  "checkNow": {
+    "message": "Check now"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "resume": {
+    "message": "Resume"
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "confirmDelete": {
+    "message": "Click again to delete"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "openPage": {
+    "message": "Open the page"
+  },
+  "changedAt": {
+    "message": "Last change found: $when$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "noDiff": {
+    "message": "The text changed only in spacing."
+  },
+  "history": {
+    "message": "Earlier versions (Pro)"
+  },
+  "compareWith": {
+    "message": "Compare with $when$",
+    "placeholders": {
+      "when": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "settingNotify": {
+    "message": "Show a notification when something changes"
+  },
+  "whenChromeClosed": {
+    "message": "Checks run while Chrome is open. Missed checks run soon after you open Chrome again."
+  },
+  "backupTitle": {
+    "message": "Backup"
+  },
+  "backupHelp": {
+    "message": "Save your list to a file, or load it on another computer. Saved snapshots are not included."
+  },
+  "exportBtn": {
+    "message": "Save to a file"
+  },
+  "importBtn": {
+    "message": "Load from a file"
+  },
+  "importTooBig": {
+    "message": "The file is too large."
+  },
+  "importBad": {
+    "message": "This is not a Honest Page Watch backup file."
+  },
+  "importDone": {
+    "message": "Loaded $n$ watches. Press \"Check now\" on each one to allow its site.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "proIntro": {
+    "message": "A one-time purchase. No subscription, no account."
+  },
+  "proF1": {
+    "message": "Watch as many pages as you like (free: 5)"
+  },
+  "proF2": {
+    "message": "Check as often as every 5 minutes (free: every hour)"
+  },
+  "proF3": {
+    "message": "Alert only when a word appears or disappears, like \"In stock\""
+  },
+  "proF4": {
+    "message": "Keep the last 10 versions and compare any of them"
+  },
+  "buyPro": {
+    "message": "Get a Pro key"
+  },
+  "phKey": {
+    "message": "Paste your key"
+  },
+  "activate": {
+    "message": "Activate"
+  },
+  "proOn": {
+    "message": "On"
+  },
+  "proOff": {
+    "message": "Off"
+  },
+  "proBadKey": {
+    "message": "This key is not valid. Check for typos."
+  },
+  "proDone": {
+    "message": "Pro is on. Thank you!"
+  },
+  "proOffline": {
+    "message": "The key is checked on this computer. Nothing is sent anywhere."
+  },
+  "privacyTitle": {
+    "message": "Privacy"
+  },
+  "privacy1": {
+    "message": "No account, no cloud, no analytics, no ads."
+  },
+  "privacy2": {
+    "message": "It downloads only the pages you add, from sites you allowed one by one. It talks to no other server."
+  },
+  "privacy3": {
+    "message": "It never reads the pages you browse. Saved text stays in this browser."
+  },
+  "privacy4": {
+    "message": "When you delete a watch, the site permission is removed too (if no other watch uses it)."
+  },
+  "sourceCode": {
+    "message": "Source code"
+  }
+}
