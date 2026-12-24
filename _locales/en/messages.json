@@ -3,7 +3,7 @@
     "message": "Honest Page Watch – Website Change Alerts"
   },
   "extDescription": {
-    "message": "Get notified when a web page changes. No account, no cloud, one site permission at a time, open source."
+    "message": "Website change alerts: watch only the part of a page you care about and see what changed. No account, no cloud, open source."
   },
   "tagline": {
     "message": "Tells you when a page you care about changes. Everything stays on this computer."
@@ -386,7 +386,7 @@
     "message": "A one-time purchase. No subscription, no account."
   },
   "proF1": {
-    "message": "Watch as many pages as you like (free: 5)"
+    "message": "Watch up to 200 pages (free: 5)"
   },
   "proF2": {
     "message": "Check as often as every 5 minutes (free: every hour)"

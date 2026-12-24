@@ -5,12 +5,12 @@ Get notified when a web page changes. A small, private Chrome extension: no acco
 - Watch the whole page, **only the part that contains a word** (for example "Out of stock"), or a CSS selector
 - Ignore changes in numbers (clocks, counters, today's date) to avoid false alerts
 - See exactly what changed (added lines in green, removed lines struck through)
-- Reads Japanese pages in Shift_JIS / EUC-JP correctly
+- Can read Japanese pages in Shift_JIS / EUC-JP
 - Backup and restore your list as a file
 
 ### Pro (one-time purchase, optional)
 
-- Unlimited pages (free: 5)
+- Up to 200 pages (free: 5)
 - Checks as often as every 5 minutes (free: every hour)
 - Alert only when a word **appears** or **disappears** ("In stock", "Applications open")
 - Keep the last 10 versions and compare any two
