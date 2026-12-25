@@ -31,7 +31,7 @@ CSS_EN = 'article a{overflow-wrap:anywhere}td code{overflow-wrap:anywhere}articl
 PRO = ('<p class="ispec pro">Free to use. Optional Pro features (redirects, rules for one tab only, resource-type filters, auto-off timer): '
        '<a href="https://honesttools.gumroad.com/l/rixjq" rel="noopener" target="_blank">$9 one-time license on Gumroad</a>.</p>')
 # 無料ツールのページに出す自社商品(ツールを使った人が次に使う道具)
-TOOL_PRODUCTS = {"security-txt-generator": ["checklist", "templates"], "certificate-expiry-reminder": ["checklist", "templates"], "sri-hash-generator": ["templates", "checklist"], "csp-builder": ["headers", "templates"], "security-headers-checker": ["headers", "templates"], "set-cookie-builder": ["cookies"], "cookie-converter": ["cookies"],
+TOOL_PRODUCTS = {"hsts-preload-checker": ["headers", "templates"], "security-txt-generator": ["checklist", "templates"], "certificate-expiry-reminder": ["checklist", "templates"], "sri-hash-generator": ["templates", "checklist"], "csp-builder": ["headers", "templates"], "security-headers-checker": ["headers", "templates"], "set-cookie-builder": ["cookies"], "cookie-converter": ["cookies"],
                  "xpath-tester": ["scraper"], "php-version-checker": ["checklist", "templates"], "mixed-content-finder": ["checklist", "templates"]}
 
 ICONS = {"headers": "honest-headers-48.png", "cookies": "honest-cookies-48.png", "scraper": "honest-scraper-48.png"}

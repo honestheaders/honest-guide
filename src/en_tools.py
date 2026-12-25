@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("hsts-preload-checker", "HSTS preload readiness checker",
+     "Paste your Strict-Transport-Security header, or click a bookmark on your own site, to see what the HSTS preload list still needs: max-age, includeSubDomains, preload and the HTTPS checks."),
     ("security-txt-generator", "security.txt generator and checker (RFC 9116)",
      "Fill in a form to get a security.txt with the required Contact and Expires fields, or check your own site's file with one click. Runs only in your browser."),
     ("certificate-expiry-reminder", "Certificate expiry reminder (paste PEM, get a calendar alert)",
@@ -725,4 +727,77 @@ $("r2").innerHTML=m.st===200?'<p class="note">Read from '+esc(m.u)+'</p>'+check(
 </script>'''.replace("BOOKMARK", html.escape(SEC_BM, quote=True))
 
 
-BODIES = {"security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+HSTS_BM = ("javascript:(function(){fetch(location.href,{cache:'no-store'}).then(function(r){var v=r.headers.get('strict-transport-security');"
+           "window.open('https://honestheaders.github.io/honest-guide/en/tools/hsts-preload-checker/#h='+encodeURIComponent(JSON.stringify({p:location.protocol,h:location.hostname,v:v})))})"
+           ".catch(function(e){alert('Could not read this page\\'s headers: '+e)})})()")
+
+HSTS = r'''<h1>HSTS preload readiness checker</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>To join the HSTS preload list, your base domain must send <code>Strict-Transport-Security: max-age=31536000; includeSubDomains; preload</code> (max-age at least one year) over HTTPS, redirect HTTP to HTTPS on the same host, and serve every subdomain over HTTPS. Paste your header, or click the bookmark on your own site, to see what is missing. It runs only in your browser.</p></div>
+<div class="tool">
+<label for="h">Your Strict-Transport-Security header</label>
+<input type="text" id="h" spellcheck="false" placeholder="max-age=63072000; includeSubDomains; preload">
+<label for="host">Domain (optional)</label>
+<input type="text" id="host" spellcheck="false" placeholder="your-site.example">
+<p style="margin:12px 0 4px"><b>Things only you can confirm</b></p>
+<label style="display:block;margin:8px 0"><input style="display:inline;width:auto;margin:0 8px 0 0" type="checkbox" id="q1">The certificate is valid (no browser warning)</label>
+<label style="display:block;margin:8px 0"><input style="display:inline;width:auto;margin:0 8px 0 0" type="checkbox" id="q2">http:// redirects to https:// on the same host (if port 80 is open)</label>
+<label style="display:block;margin:8px 0"><input style="display:inline;width:auto;margin:0 8px 0 0" type="checkbox" id="q3">www (if it has a DNS record) works over HTTPS</label>
+<label style="display:block;margin:8px 0"><input style="display:inline;width:auto;margin:0 8px 0 0" type="checkbox" id="q4">Every other subdomain works over HTTPS, internal ones included</label>
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Check</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="own-site">Read the header from your own site</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">Check my HSTS</a></li>
+<li>Open the home page of your base domain (for example <code>https://your-site.example/</code>) and click it. It reads the header your browser received for that page and opens this checker with it. The value travels after the <code>#</code>, which browsers do not send to any server.</li></ol>
+<h2 id="rules">The requirements, from hstspreload.org</h2>
+<ol><li>Serve a valid certificate.</li>
+<li>Redirect from HTTP to HTTPS on the same host, if you listen on port 80.</li>
+<li>Serve all subdomains over HTTPS, including <code>www</code> if it has a DNS record and internal subdomains that are not public.</li>
+<li>Send the header on the base domain for HTTPS requests: <code>max-age</code> at least <code>31536000</code> (one year), <code>includeSubDomains</code>, and <code>preload</code>. If the HTTPS site redirects, the redirect itself must carry the header.</li></ol>
+<p>Browsers ignore the header when it arrives over plain HTTP. <code>preload</code> is not part of the HSTS specification (RFC 6797); it is a signal for the preload list.</p>
+<h2 id="careful">Before you submit</h2>
+<ul><li>hstspreload.org warns that inclusion "cannot easily be undone": a removal takes months to reach users through Chrome updates, and other browsers may differ.</li>
+<li>Raise <code>max-age</code> in steps and only add <code>preload</code> when every subdomain is ready: <a href="BASE/hsts-rollout-max-age-preload/">HSTS max-age and preload: a safe rollout order</a>.</li>
+<li>Find leftover <code>http://</code> files first with the <a href="BASE/tools/mixed-content-finder/">mixed content finder</a>.</li></ul>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Sites with any subdomain that cannot move to HTTPS soon (old intranet tools, devices with built-in web pages). Preloading the base domain forces HTTPS on all of them.</li>
+<li>It does not submit anything or test your subdomains. Submission is done at hstspreload.org by the domain owner.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-25)</h2>
+<ul><li>HSTS Preload List Submission, Submission Requirements and Removal: <a href="https://hstspreload.org/">https://hstspreload.org/</a></li>
+<li>MDN, Strict-Transport-Security: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security</a></li>
+<li>RFC 6797, HTTP Strict Transport Security: <a href="https://www.rfc-editor.org/rfc/rfc6797">https://www.rfc-editor.org/rfc/rfc6797</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function dd(n){var d=Math.floor(n/86400);return d+" day"+(d===1?"":"s")}
+function run(meta){var raw=$("h").value.trim().replace(/^strict-transport-security\s*:\s*/i,""),w=[],seen={},ma=null;
+if(meta&&meta.p!=="https:")w.push(["ng","The page is on http://","Browsers ignore the header over HTTP. Open the https:// page and click the bookmark again."]);
+if(!raw){w.push(["ng","No Strict-Transport-Security header","Add it on the base domain over HTTPS."])}
+else raw.split(";").forEach(function(part){var d=part.trim();if(!d)return;var m=/^([A-Za-z-]+)\s*(?:=\s*"?([^"]*)"?)?$/.exec(d);if(!m){w.push(["ng","Cannot read: "+d,"Directives are separated by ; (for example max-age=31536000; includeSubDomains; preload)."]);return}
+var k=m[1].toLowerCase();if(seen[k])w.push(["ng",m[1]+" appears twice","RFC 6797 says each directive may appear only once."]);seen[k]=1;
+if(k==="max-age"){if(!/^\d+$/.test(m[2]||""))w.push(["ng","max-age="+(m[2]||""),"max-age must be a number of seconds."]);else ma=+m[2]}
+else if(k!=="includesubdomains"&&k!=="preload")w.push(["info","Unknown directive: "+m[1],"Browsers ignore directives they do not know."])});
+if(raw){if(ma===null&&!w.some(function(x){return /^max-age=/.test(x[1])}))w.push(["ng","No max-age","max-age is required."]);
+else if(ma===0)w.push(["ng","max-age=0","This tells browsers to forget HSTS for the site. It cannot be preloaded."]);
+else if(ma!==null&&ma<31536000)w.push(["ng","max-age="+ma+" ("+dd(ma)+")","Preload needs at least 31536000 (one year)."]);
+else if(ma!==null)w.push(["ok","max-age="+ma+" ("+dd(ma)+")","At least one year."]);
+w.push(seen.includesubdomains?["ok","includeSubDomains","Present."]:["ng","No includeSubDomains","Required for preload. It applies HSTS to every subdomain, so check them first."]);
+w.push(seen.preload?["ok","preload","Present."]:["ng","No preload","Required for the preload list. Add it last, when everything else is ready."])}
+var host=(meta&&meta.h)||$("host").value.trim().replace(/^https?:\/\//,"").replace(/[\/:].*$/,"");
+if(host&&/^www\./i.test(host))w.push(["info","You checked "+host,"Preload is submitted for the base domain ("+esc(host.slice(4))+"). Check the header there too."]);
+else if(host&&host.split(".").length>2)w.push(["info",host+" may be a subdomain","Preload is submitted for the base domain, and its header is what counts."]);
+[["q1","Valid certificate"],["q2","HTTP to HTTPS redirect on the same host"],["q3","www over HTTPS"],["q4","All subdomains over HTTPS"]].forEach(function(q){w.push($(q[0]).checked?["ok",q[1],"You confirmed this."]:["info",q[1],"Not confirmed yet. Tick it once you have checked."])});
+var ng=w.filter(function(x){return x[0]==="ng"}).length,un=w.filter(function(x){return x[0]==="info"&&/Not confirmed/.test(x[2])}).length;
+var h='<p class="score">'+(ng?ng+" thing"+(ng>1?"s":"")+" to fix before preload":un?"The header is ready. Confirm the "+un+" item"+(un>1?"s":"")+" above.":"Ready to submit at hstspreload.org")+'</p>';
+if(meta)h='<p class="note">Read from '+esc(meta.p+"//"+meta.h)+(meta.v?'':' (no header found)')+'</p>'+h;
+h+='<ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ok"?"✓ ":x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+x[2]+'</li>'}).join("")+'</ul>';
+if(ng)h+='<p class="score">A header that meets the preload rules</p><pre id="fx">Strict-Transport-Security: max-age=63072000; includeSubDomains; preload</pre><p class="note">This is the example from hstspreload.org (two years). Use it only after every subdomain works over HTTPS.</p>';
+$("r").innerHTML=h}
+$("go").onclick=function(){run()};
+$("ex").onclick=function(){$("h").value="max-age=86400; includeSubDomains";$("host").value="www.example.com";run()};
+if(location.hash.indexOf("#h=")===0){try{var m=JSON.parse(decodeURIComponent(location.hash.slice(3)));history.replaceState(null,"",location.pathname);$("h").value=m.v||"";$("host").value=m.h||"";run(m);$("r").scrollIntoView()}catch(e){$("r").innerHTML='<p class="score">Could not read the header from the bookmark.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(HSTS_BM, quote=True))
+
+
+BODIES = {"hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}

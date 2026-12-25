@@ -11,7 +11,7 @@ Rules: self-check only (your own site or browser), runs in the visitor's browser
 | T5 | Subresource Integrity (SRI) hash generator: paste a file's text, get `integrity="sha384-..."` | CDN scripts changed without notice | MDN SRI, W3C SRI | E4 | published |
 | T6 | Certificate expiry reminder: paste a PEM certificate, see expiry and SANs, add an .ics reminder 14 days before | Sites going down on a forgotten renewal | RFC 5280, MDN (Web Crypto not needed) | E8 | published |
 | T7 | security.txt generator (RFC 9116): contact, expires, policy | Researchers cannot find who to tell | RFC 9116 | E4 | published |
-| T8 | HSTS preload readiness: paste the header, see what hstspreload.org requires | Preload rejected, or added too early | hstspreload.org, MDN HSTS | E8 | todo |
+| T8 | HSTS preload readiness: paste the header, see what hstspreload.org requires | Preload rejected, or added too early | hstspreload.org, MDN HSTS | E8 | published |
 | T9 | Set-Cookie audit: paste several Set-Cookie lines, flag missing Secure/HttpOnly/SameSite and bad prefixes | Session cookies without flags | MDN Set-Cookie, OWASP Session Mgmt | E10, cookies | todo |
 | T10 | CORS response checker: paste the preflight + response headers, see why the browser blocks it | "blocked by CORS policy" errors | MDN CORS, Fetch standard | E6, headers | todo |
 | T11 | robots.txt tester: paste robots.txt and a path, see allow/deny per Google's rules | Scraping politely, blocking pages by mistake | Google Search Central robots.txt spec, RFC 9309 | E27, scraper | todo |
