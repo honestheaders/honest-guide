@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("set-cookie-audit", "Set-Cookie audit (paste all your cookies)",
+     "Paste the Set-Cookie lines your site sends. See which cookies lack Secure, HttpOnly or SameSite, and which a browser will reject because of prefix or SameSite rules."),
     ("hsts-preload-checker", "HSTS preload readiness checker",
      "Paste your Strict-Transport-Security header, or click a bookmark on your own site, to see what the HSTS preload list still needs: max-age, includeSubDomains, preload and the HTTPS checks."),
     ("security-txt-generator", "security.txt generator and checker (RFC 9116)",
@@ -800,4 +802,71 @@ if(location.hash.indexOf("#h=")===0){try{var m=JSON.parse(decodeURIComponent(loc
 </script>'''.replace("BOOKMARK", html.escape(HSTS_BM, quote=True))
 
 
-BODIES = {"hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+AUDIT = r'''<h1>Set-Cookie audit</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>Paste every <code>Set-Cookie</code> line your site sends. Each cookie gets a row: whether it has <code>Secure</code>, <code>HttpOnly</code> and <code>SameSite</code>, and which ones a browser will reject (for example <code>SameSite=None</code> without <code>Secure</code>, or a <code>__Host-</code> cookie with a <code>Domain</code>). Login and session cookies are flagged hardest. It runs only in your browser.</p></div>
+<div class="tool"><label for="h">Set-Cookie lines (one per line, with or without the "Set-Cookie:" part)</label>
+<textarea id="h" spellcheck="false" placeholder="set-cookie: sessionid=abc; Path=/; HttpOnly&#10;set-cookie: theme=dark; Max-Age=31536000"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Audit cookies</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="where">Where to copy the lines from</h2>
+<ul><li><b>Command line:</b> <code>curl -sI https://your-site.example/login | grep -i '^set-cookie'</code>. Cookies set after logging in appear on the response to the login form, so check that response too.</li>
+<li><b>Chrome DevTools:</b> Network panel, click the request, then copy the <code>set-cookie</code> lines from <b>Response Headers</b>. Pages cannot read these lines with JavaScript, so there is no bookmark for this tool.</li></ul>
+<p>Values are not needed to audit a cookie. You can replace them with anything before pasting.</p>
+<h2 id="rules">What each check is based on</h2>
+<table><tr><th>Check</th><th>Rule</th></tr>
+<tr><td><code>SameSite=None</code></td><td>Needs <code>Secure</code> (MDN).</td></tr>
+<tr><td><code>Partitioned</code></td><td>Needs <code>Secure</code> (MDN).</td></tr>
+<tr><td><code>__Secure-</code></td><td>Needs <code>Secure</code>, set from an HTTPS page.</td></tr>
+<tr><td><code>__Host-</code></td><td>Needs <code>Secure</code>, no <code>Domain</code>, and <code>Path=/</code>.</td></tr>
+<tr><td><code>__Http-</code>, <code>__Host-Http-</code></td><td>Also need <code>HttpOnly</code>; <code>__Host-Http-</code> has the <code>__Host-</code> rules too.</td></tr>
+<tr><td>No <code>SameSite</code></td><td>Some browsers treat it as <code>Lax</code>; others may not. Set it yourself.</td></tr>
+<tr><td><code>Max-Age</code> and <code>Expires</code></td><td><code>Max-Age</code> wins. Zero or negative deletes the cookie.</td></tr>
+<tr><td><code>Domain=.example.com</code></td><td>The leading dot is ignored. A Domain sends the cookie to every subdomain too.</td></tr></table>
+<p>To build a correct line from scratch, use the <a href="BASE/tools/set-cookie-builder/">Set-Cookie builder</a>. Why the two main flags matter: <a href="BASE/httponly-secure-cookie-attributes/">HttpOnly and Secure cookie attributes</a>.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Anyone auditing a site they do not run. Paste the headers of your own site only.</li>
+<li>It guesses which cookies are logins from their names (session, sid, token, auth and similar). A login cookie with an unusual name is not flagged as one; check those rows yourself.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-26)</h2>
+<ul><li>MDN, Set-Cookie (prefixes, SameSite, Partitioned, Max-Age, Domain): <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie</a></li>
+<li>OWASP, Session Management Cheat Sheet (cookie attributes for session IDs): <a href="https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var SESS=/sess|sid|token|auth|jwt|login|remember|csrf|xsrf/i;
+function audit(line){var parts=line.split(";"),nv=parts.shift(),eq=nv.indexOf("="),name=(eq<0?"":nv.slice(0,eq)).trim(),a={},w=[];
+parts.forEach(function(p){var i=p.indexOf("="),k=(i<0?p:p.slice(0,i)).trim().toLowerCase(),v=i<0?"":p.slice(i+1).trim();if(k)a[k]=v});
+var sec="secure" in a,ho="httponly" in a,ss=("samesite" in a)?a.samesite.toLowerCase():null,login=SESS.test(name)&&!/^csrf|xsrf/i.test(name.replace(/^__(host|secure|http)-/i,""));
+if(!name){w.push(["ng","No cookie name","The part before the first = is the name."]);return{name:"(none)",w:w,sec:sec,ho:ho,ss:ss}}
+if(ss==="none"&&!sec)w.push(["ng","SameSite=None without Secure","Rejected. Add Secure."]);
+if(ss!==null&&["strict","lax","none"].indexOf(ss)<0)w.push(["ng","SameSite="+a.samesite,"Use Strict, Lax or None."]);
+if("partitioned" in a&&!sec)w.push(["ng","Partitioned without Secure","Partitioned needs Secure."]);
+var hh=/^__Host-Http-/.test(name),h=/^__Host-/.test(name),hp=/^__Http-/.test(name),sp=/^__Secure-/.test(name);
+if((sp||h||hp)&&!sec)w.push(["ng",name.match(/^__[A-Za-z-]+?-/)[0]+" prefix without Secure","The browser rejects it."]);
+if((hp||hh)&&!ho)w.push(["ng",(hh?"__Host-Http-":"__Http-")+" prefix without HttpOnly","The browser rejects it."]);
+if(h&&"domain" in a)w.push(["ng","__Host- cookie with a Domain","Remove Domain; __Host- cookies stay on one host."]);
+if(h&&a.path!=="/")w.push(["ng","__Host- cookie without Path=/","Add Path=/."]);
+if(!sec)w.push([login?"ng":"info","No Secure",login?"A login cookie without Secure can be sent over plain HTTP.":"Add Secure if the site is HTTPS only."]);
+if(!ho)w.push([login?"ng":"info","No HttpOnly",login?"Scripts on the page can read this login cookie. Add HttpOnly unless your own JavaScript must read it.":"Fine if your JavaScript reads it; otherwise add HttpOnly."]);
+if(ss===null)w.push(["info","No SameSite","Some browsers default to Lax; set it yourself (Lax for most cookies)."]);
+if("domain" in a){if(/^\./.test(a.domain))w.push(["info","Domain="+a.domain,"The leading dot is ignored."]);if(login)w.push(["info","Login cookie with Domain="+a.domain,"It is sent to every subdomain. Leave Domain out unless subdomains need it."])}
+if("max-age" in a){if(!/^-?\d+$/.test(a["max-age"]))w.push(["ng","Max-Age="+a["max-age"],"Max-Age must be a whole number of seconds."]);else if(+a["max-age"]<=0)w.push(["info","Max-Age="+a["max-age"],"This deletes the cookie (expected on logout)."]);
+if("expires" in a)w.push(["info","Both Max-Age and Expires","Max-Age wins."])}
+else if("expires" in a&&isNaN(Date.parse(a.expires)))w.push(["ng","Expires="+a.expires,"Not a date the browser can read, for example Wed, 21 Oct 2026 07:28:00 GMT."]);
+return{name:name,w:w,sec:sec,ho:ho,ss:ss,login:login}}
+function run(){var lines=$("h").value.split(/\r?\n/).map(function(l){return l.replace(/^\s*set-cookie\s*:\s*/i,"").trim()}).filter(function(l){return l&&l.indexOf("=")>0});
+if(!lines.length){$("r").innerHTML='<p class="score">Paste at least one Set-Cookie line.</p>';return}
+var rs=lines.slice(0,100).map(audit),bad=rs.filter(function(x){return x.w.some(function(y){return y[0]==="ng"})}).length;
+function mk(b){return b?'✓':'✕'}
+var h='<p class="score">'+rs.length+' cookie'+(rs.length>1?'s':'')+', '+bad+' with problems to fix</p><table><tr><th>Cookie</th><th>Secure</th><th>HttpOnly</th><th>SameSite</th></tr>'+
+rs.map(function(x){return '<tr><td><code>'+esc(x.name)+'</code>'+(x.login?' (login?)':'')+'</td><td>'+mk(x.sec)+'</td><td>'+mk(x.ho)+'</td><td>'+(x.ss?esc(x.ss):'—')+'</td></tr>'}).join("")+'</table>';
+rs.forEach(function(x){if(!x.w.length){h+='<h3>'+esc(x.name)+'</h3><ul class="res"><li class="ok"><b>✓ No problems found</b></li></ul>';return}
+h+='<h3>'+esc(x.name)+'</h3><ul class="res">'+x.w.map(function(y){return '<li class="'+y[0]+'"><b>'+(y[0]==="ng"?"✕ ":"△ ")+esc(y[1])+'</b>'+esc(y[2])+'</li>'}).join("")+'</ul>'});
+$("r").innerHTML=h}
+$("go").onclick=run;
+$("ex").onclick=function(){$("h").value="set-cookie: sessionid=x; Path=/\nset-cookie: __Host-auth=x; Path=/app; Secure; HttpOnly; SameSite=Lax\nset-cookie: tracking=x; SameSite=None\nset-cookie: __Host-Http-sid=x; Path=/; Secure; HttpOnly; SameSite=Strict\nset-cookie: theme=dark; Max-Age=31536000; SameSite=Lax";run()};
+})();
+</script>'''
+
+
+BODIES = {"set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
