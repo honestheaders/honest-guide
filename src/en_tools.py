@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("cors-error-checker", "CORS error checker (why the browser blocks it)",
+     "Describe the request and paste the preflight and response headers. See which CORS rule fails, such as * with credentials or a header the preflight does not allow, and the header to add."),
     ("set-cookie-audit", "Set-Cookie audit (paste all your cookies)",
      "Paste the Set-Cookie lines your site sends. See which cookies lack Secure, HttpOnly or SameSite, and which a browser will reject because of prefix or SameSite rules."),
     ("hsts-preload-checker", "HSTS preload readiness checker",
@@ -869,4 +871,78 @@ $("ex").onclick=function(){$("h").value="set-cookie: sessionid=x; Path=/\nset-co
 </script>'''
 
 
-BODIES = {"set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+CORSCHK = r'''<h1>CORS error checker</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>Describe the request your page makes and paste the response headers your server sends. The checker follows the browser's CORS rules and tells you which one fails: a missing or wrong <code>Access-Control-Allow-Origin</code>, <code>*</code> with credentials, a method or header the preflight does not allow, and so on, with the header to add. It runs only in your browser.</p></div>
+<div class="tool">
+<label for="o">Your page's origin (where the JavaScript runs)</label>
+<input type="text" id="o" spellcheck="false" placeholder="https://app.example.com">
+<label for="m">Method</label>
+<select id="m"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option></select>
+<label for="rh">Request headers your code sets (one per line, name: value)</label>
+<textarea id="rh" spellcheck="false" style="min-height:80px" placeholder="Content-Type: application/json&#10;Authorization: Bearer ..."></textarea>
+<label style="display:block;margin:8px 0"><input style="display:inline;width:auto;margin:0 8px 0 0" type="checkbox" id="cr">Sends cookies or HTTP auth (<code>credentials: "include"</code> or <code>withCredentials = true</code>)</label>
+<label for="pf">Response headers of the OPTIONS (preflight) request, if there is one</label>
+<textarea id="pf" spellcheck="false" style="min-height:80px" placeholder="HTTP/2 204&#10;access-control-allow-origin: https://app.example.com&#10;access-control-allow-methods: GET, POST, PUT"></textarea>
+<label for="ac">Response headers of the actual request</label>
+<textarea id="ac" spellcheck="false" style="min-height:80px" placeholder="HTTP/2 200&#10;access-control-allow-origin: https://app.example.com"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Find the problem</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="where">Where to copy the headers from</h2>
+<ul><li><b>Chrome DevTools:</b> Network panel, reproduce the error, click the request (and the <code>OPTIONS</code> request just before it, if listed), then copy <b>Response Headers</b>. The Console message names the rule that failed, too.</li>
+<li><b>Command line</b> (your own API): <code>curl -si -X OPTIONS https://api.example.com/items -H "Origin: https://app.example.com" -H "Access-Control-Request-Method: PUT" -H "Access-Control-Request-Headers: content-type"</code></li></ul>
+<h2 id="rules">The rules it checks</h2>
+<ul><li><b>Preflight or not:</b> a request skips the preflight only if its method is GET, HEAD or POST, it sets only safelisted headers (Accept, Accept-Language, Content-Language, Content-Type, Range), and Content-Type is <code>application/x-www-form-urlencoded</code>, <code>multipart/form-data</code> or <code>text/plain</code>. <code>application/json</code> needs a preflight.</li>
+<li><b>Allow-Origin:</b> one value, either <code>*</code> or the page's exact origin. <code>null</code> should not be used.</li>
+<li><b>With credentials:</b> no <code>*</code> in Allow-Origin, Allow-Headers, Allow-Methods or Expose-Headers, and <code>Access-Control-Allow-Credentials: true</code> on both responses.</li>
+<li><b>Authorization</b> is never covered by <code>Access-Control-Allow-Headers: *</code>; list it by name.</li>
+<li>If the server picks the origin per request, it should send <code>Vary: Origin</code> so caches keep the answers apart.</li></ul>
+<p>More on each header: <a href="BASE/cors-response-headers-that-matter/">CORS response headers that matter</a>. To try header changes in your own browser while you fix the server, an extension like Honest Headers can add them locally.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Anyone trying to read another site's data from their page. CORS is set by the server that owns the data; only that server can allow your origin.</li>
+<li>Errors that are not CORS: mixed content, a blocked request in the Network panel with no response, or a Content-Security-Policy <code>connect-src</code> block. Check the Console message first.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-27)</h2>
+<ul><li>MDN, Cross-Origin Resource Sharing (CORS) guide: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS">https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS</a></li>
+<li>MDN, Access-Control-Allow-Origin: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin</a></li>
+<li>MDN, Access-Control-Allow-Headers: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Headers">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Headers</a></li>
+</ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var SAFE=["accept","accept-language","content-language","content-type","range"],CT=["application/x-www-form-urlencoded","multipart/form-data","text/plain"];
+function hdrs(t){var o={st:null,h:{}};t.split(/\r?\n/).forEach(function(l){var m=/^\s*HTTP\/[\d.]+\s+(\d{3})/i.exec(l);if(m){o.st=+m[1];return}var i=l.indexOf(":");if(i>0){var k=l.slice(0,i).trim().toLowerCase(),v=l.slice(i+1).trim();(o.h[k]=o.h[k]||[]).push(v)}});return o}
+function list(v){return v?v.join(",").split(",").map(function(s){return s.trim().toLowerCase()}).filter(Boolean):[]}
+function acao(r,origin,cred,w,label){var v=r.h["access-control-allow-origin"];
+if(!v){w.push(["ng",label+": no Access-Control-Allow-Origin","Add Access-Control-Allow-Origin: "+(cred?origin:"* (or "+origin+")")]);return false}
+if(v.length>1||/,|\s/.test(v[0].trim())){w.push(["ng",label+": Allow-Origin has more than one value ("+v.join(", ")+")","Send exactly one origin: the one in the request's Origin header."]);return false}
+var a=v[0].trim();if(a==="null"){w.push(["ng",label+": Access-Control-Allow-Origin: null","MDN says not to use null. Send "+origin+"."]);return false}
+if(a==="*"){if(cred){w.push(["ng",label+": Allow-Origin is * but the request sends credentials","With credentials the browser rejects *. Send "+origin+" and Vary: Origin."]);return false}w.push(["ok",label+": Allow-Origin *","Fine without credentials."]);return true}
+if(a.replace(/\/$/,"")!==origin){w.push(["ng",label+": Allow-Origin is "+a+", the page is "+origin,"It must match exactly: scheme, host and port, no path."]);return false}
+if(/\/$/.test(a)){w.push(["ng",label+": Allow-Origin ends with /","An origin has no path or trailing slash. Send "+origin+"."]);return false}
+w.push(["ok",label+": Allow-Origin "+a,"Matches."]);if(!list(r.h["vary"]).some(function(x){return x==="origin"||x==="*"}))w.push(["info",label+": no Vary: Origin","Add it if the server picks the origin per request, so caches keep answers apart."]);return true}
+function credchk(r,w,label){var v=(r.h["access-control-allow-credentials"]||[])[0];if(v!=="true"){w.push(["ng",label+": no Access-Control-Allow-Credentials: true","Required when the request sends cookies or HTTP auth."+(v?" The value must be exactly true.":"")]);return false}return true}
+function run(){var origin=$("o").value.trim().replace(/\/$/,""),m=$("m").value,cred=$("cr").checked,w=[],need=[],ct=null;
+if(!/^https?:\/\/[^\/\s]+$/.test(origin)){$("r").innerHTML='<p class="score">Enter the origin like https://app.example.com (no path).</p>';return}
+$("rh").value.split(/\r?\n/).forEach(function(l){var i=l.indexOf(":");if(i<1)return;var k=l.slice(0,i).trim().toLowerCase(),v=l.slice(i+1).trim();if(k==="content-type"){ct=v.split(";")[0].trim().toLowerCase();if(CT.indexOf(ct)<0)need.push(k)}else if(SAFE.indexOf(k)<0)need.push(k)});
+var simpleM=["GET","HEAD","POST"].indexOf(m)>=0,pre=!simpleM||need.length>0;
+var why=[];if(!simpleM)why.push("method "+m);if(need.length)why.push("header"+(need.length>1?"s ":" ")+need.join(", ")+(ct&&need.indexOf("content-type")>=0?" ("+ct+")":""));
+w.push(["info",pre?"This request needs a preflight":"No preflight needed",pre?"Because of the "+why.join(" and ")+". The browser sends OPTIONS first.":"It is a simple request, so only the actual response is checked."]);
+var pf=hdrs($("pf").value),ac=hdrs($("ac").value);
+if(pre){if(!$("pf").value.trim())w.push(["ng","No preflight response pasted","Copy the OPTIONS request's response headers from the Network panel. If there is no OPTIONS response at all, the server may not answer OPTIONS."]);
+else{if(pf.st&&(pf.st<200||pf.st>299))w.push(["info","Preflight status "+pf.st,"MDN's preflight examples answer OPTIONS with 204 or 200. Check that OPTIONS is not blocked by a login check or an error page."+(pf.st>=300&&pf.st<400?" Redirects after a preflight fail in some browsers.":"")]);
+acao(pf,origin,cred,w,"Preflight");if(cred)credchk(pf,w,"Preflight");
+if(!simpleM){var am=list(pf.h["access-control-allow-methods"]);if(am.indexOf(m.toLowerCase())>=0)w.push(["ok","Preflight allows "+m,""]);else if(am.indexOf("*")>=0&&!cred)w.push(["ok","Preflight allows * methods",""]);else w.push(["ng","Preflight does not allow "+m,(am.indexOf("*")>=0?"* is not a wildcard with credentials. ":"")+"Add Access-Control-Allow-Methods: "+(am.filter(function(x){return x!=="*"}).map(function(x){return x.toUpperCase()}).concat(m).join(", "))])}
+if(need.length){var ah=list(pf.h["access-control-allow-headers"]),miss=need.filter(function(h){return ah.indexOf(h)<0&&!(ah.indexOf("*")>=0&&!cred&&h!=="authorization")});
+if(miss.length)w.push(["ng","Preflight does not allow: "+miss.join(", "),(ah.indexOf("*")>=0?(cred?"* is not a wildcard with credentials. ":"* never covers Authorization. "):"")+"Add Access-Control-Allow-Headers: "+ah.filter(function(x){return x!=="*"}).concat(miss).filter(function(v,i,a){return a.indexOf(v)===i}).join(", ")]);else w.push(["ok","Preflight allows your headers",need.join(", ")])}}}
+if($("ac").value.trim()){acao(ac,origin,cred,w,"Response");if(cred)credchk(ac,w,"Response");if(cred&&list(ac.h["access-control-expose-headers"]).indexOf("*")>=0)w.push(["info","Expose-Headers: * with credentials","It is not a wildcard with credentials. List the headers your code reads."])}
+else w.push(["info","No actual response pasted","Paste it too: it needs Access-Control-Allow-Origin as well."]);
+var ng=w.filter(function(x){return x[0]==="ng"}).length;
+$("r").innerHTML='<p class="score">'+(ng?ng+" rule"+(ng>1?"s":"")+" failing":"No CORS problem found in these headers")+'</p><ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ok"?"✓ ":x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+esc(x[2])+'</li>'}).join("")+'</ul>'}
+$("go").onclick=run;
+$("ex").onclick=function(){$("o").value="https://app.example.com";$("m").value="PUT";$("rh").value="Content-Type: application/json\nAuthorization: Bearer x";$("cr").checked=true;
+$("pf").value="HTTP/2 204\naccess-control-allow-origin: *\naccess-control-allow-methods: GET, POST\naccess-control-allow-headers: *";$("ac").value="HTTP/2 200\naccess-control-allow-origin: *";run()};
+})();
+</script>'''
+
+
+BODIES = {"cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
