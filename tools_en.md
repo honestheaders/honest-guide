@@ -14,5 +14,5 @@ Rules: self-check only (your own site or browser), runs in the visitor's browser
 | T8 | HSTS preload readiness: paste the header, see what hstspreload.org requires | Preload rejected, or added too early | hstspreload.org, MDN HSTS | E8 | published |
 | T9 | Set-Cookie audit: paste several Set-Cookie lines, flag missing Secure/HttpOnly/SameSite and bad prefixes | Session cookies without flags | MDN Set-Cookie, OWASP Session Mgmt | E10, cookies | published |
 | T10 | CORS response checker: paste the preflight + response headers, see why the browser blocks it | "blocked by CORS policy" errors | MDN CORS, Fetch standard | E6, headers | published |
-| T11 | robots.txt tester: paste robots.txt and a path, see allow/deny per Google's rules | Scraping politely, blocking pages by mistake | Google Search Central robots.txt spec, RFC 9309 | E27, scraper | todo |
+| T11 | robots.txt tester: paste robots.txt and a path, see allow/deny per Google's rules | Scraping politely, blocking pages by mistake | Google Search Central robots.txt spec, RFC 9309 | E27, scraper | published |
 | T12 | Permissions-Policy builder | Turning off camera/mic/geolocation you never use | MDN Permissions-Policy | E14, templates | todo |

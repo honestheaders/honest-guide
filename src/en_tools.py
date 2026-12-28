@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("robots-txt-tester", "robots.txt tester (allowed or blocked, and which rule)",
+     "Paste a robots.txt, a crawler name and paths. See if each path is allowed or blocked and the exact rule that decided it, following RFC 9309 and Google's rules."),
     ("cors-error-checker", "CORS error checker (why the browser blocks it)",
      "Describe the request and paste the preflight and response headers. See which CORS rule fails, such as * with credentials or a header the preflight does not allow, and the header to add."),
     ("set-cookie-audit", "Set-Cookie audit (paste all your cookies)",
@@ -945,4 +947,64 @@ $("pf").value="HTTP/2 204\naccess-control-allow-origin: *\naccess-control-allow-
 </script>'''
 
 
-BODIES = {"cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+ROBOTS_BM = ("javascript:(function(){var u=location.origin+'/robots.txt';fetch(u,{cache:'no-store'}).then(function(r){return r.text().then(function(t){"
+             "window.open('https://honestheaders.github.io/honest-guide/en/tools/robots-txt-tester/#r='+encodeURIComponent(JSON.stringify({u:u,st:r.status,t:t.slice(0,8000),p:location.pathname+location.search})))})})"
+             ".catch(function(e){alert('Could not read '+u+': '+e)})})()")
+
+ROBOTS = r'''<h1>robots.txt tester</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>Paste a robots.txt, a crawler name and some paths. For each path you see allowed or blocked, which group applied, and the exact rule that decided it. It follows RFC 9309 and Google's documented rules: the longest matching rule wins, and on a tie Allow wins. It runs only in your browser.</p></div>
+<div class="tool">
+<label for="t">robots.txt</label>
+<textarea id="t" spellcheck="false" placeholder="User-agent: *&#10;Disallow: /admin/&#10;Allow: /admin/help"></textarea>
+<label for="ua">Crawler name (the product token, for example Googlebot, Bingbot, or your own scraper's name)</label>
+<input type="text" id="ua" spellcheck="false" value="Googlebot">
+<label for="p">Paths to test, one per line (start with /; a full URL also works)</label>
+<textarea id="p" spellcheck="false" style="min-height:90px" placeholder="/&#10;/admin/&#10;/admin/help&#10;/search?q=shoes"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Test paths</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="own-site">Load your own site's robots.txt</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">Test my robots.txt</a></li>
+<li>Open a page of your site and click it. It reads <code>/robots.txt</code> from that site, opens this tester with the file, and adds the page you were on as the first path to test. The file travels after the <code>#</code>, which browsers do not send to any server.</li></ol>
+<h2 id="rules">How the decision is made</h2>
+<ol><li><b>Pick the group.</b> The crawler name is matched without regard to case. All groups with that name are combined. If none matches, the <code>User-agent: *</code> group is used; specific groups and <code>*</code> are not merged. With no matching group at all, everything is allowed.</li>
+<li><b>Pick the rule.</b> Among the group's Allow and Disallow rules that match the start of the path, the one with the longest path wins. If an Allow and a Disallow are equally long, Allow wins.</li>
+<li><b>Wildcards.</b> <code>*</code> matches any run of characters; <code>$</code> at the end means the path must end there. Paths are case-sensitive. An empty <code>Disallow:</code> blocks nothing. <code>/robots.txt</code> itself is always allowed.</li></ol>
+<p>Scraping a site for data? Check its robots.txt and terms first. Our free <a href="BASE/tools/xpath-tester/">XPath tester</a> helps you pick only the rows you need.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Anyone using robots.txt to hide pages. RFC 9309 says the rules are not access authorization, and listing a path makes it public. Google may still index a blocked URL (without its content). Use a login or <code>noindex</code> instead.</li>
+<li>Exact Google percent-encoding and non-ASCII paths: this tester compares paths as you type them. Encode non-ASCII characters (<code>%E6%97%A5</code>) in both the file and the paths for the same result.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-28)</h2>
+<ul><li>RFC 9309, Robots Exclusion Protocol: <a href="https://www.rfc-editor.org/rfc/rfc9309">https://www.rfc-editor.org/rfc/rfc9309</a></li>
+<li>Google Search Central, How Google interprets the robots.txt specification: <a href="https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt">https://developers.google.com/search/docs/crawling-indexing/robots/robots_txt</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function parse(txt){var groups=[],cur=null,lastUA=false,skipped=0;txt.slice(0,512000).split(/\r\n|\r|\n/).forEach(function(line,i){var l=line.replace(/#.*$/,"").trim();if(!l)return;var m=/^([A-Za-z-]+)\s*:\s*(.*)$/.exec(l);if(!m){skipped++;return}
+var k=m[1].toLowerCase(),v=m[2].trim();if(k==="user-agent"){if(!cur||!lastUA){cur={ua:[],rules:[]};groups.push(cur)}cur.ua.push(v.toLowerCase());lastUA=true}
+else if(k==="allow"||k==="disallow"){lastUA=false;if(cur)cur.rules.push({allow:k==="allow",path:v,line:i+1,text:line.trim()})}else{if(k!=="sitemap")skipped++}});return{groups:groups,skipped:skipped}}
+function rx(p){var end=/\$$/.test(p);if(end)p=p.slice(0,-1);return new RegExp("^"+p.split("*").map(function(s){return s.replace(/[.+?^${}()|[\]\\]/g,"\\$&")}).join(".*")+(end?"$":""))}
+function decide(rules,path){if(path==="/robots.txt")return{allow:true,why:"/robots.txt is always allowed."};var best=null;
+rules.forEach(function(r){if(r.path==="")return;if(!rx(r.path).test(path))return;var len=r.path.length;if(!best||len>best.path.length||(len===best.path.length&&r.allow&&!best.allow))best=r});
+return best?{allow:best.allow,rule:best}:{allow:true,why:"No rule matches this path."}}
+function run(){var P=parse($("t").value),ua=$("ua").value.trim().toLowerCase()||"*",G=P.groups.filter(function(g){return g.ua.indexOf(ua)>=0}),label;
+if(G.length)label='User-agent: '+esc(ua)+(G.length>1?' ('+G.length+' groups combined)':'');else{G=P.groups.filter(function(g){return g.ua.indexOf("*")>=0});label=G.length?'User-agent: * (no group named '+esc(ua)+')':'none'}
+var rules=[].concat.apply([],G.map(function(g){return g.rules})),paths=$("p").value.split(/\r?\n/).map(function(s){s=s.trim();var m=/^https?:\/\/[^\/]+(.*)$/i.exec(s);if(m)s=m[1]||"/";return s}).filter(Boolean);
+if(!paths.length)paths=["/"];
+var h='<p class="score">Group used: '+(label==="none"?'none (no matching group, so everything is allowed)':label)+'</p><ul class="res">';
+paths.slice(0,50).forEach(function(p){if(p.charAt(0)!=="/"){h+='<li class="info"><b>△ '+esc(p)+'</b>Paths start with /.</li>';return}var d=decide(rules,p);
+h+='<li class="'+(d.allow?'ok':'ng')+'"><b>'+(d.allow?'✓ Allowed: ':'✕ Blocked: ')+'<code>'+esc(p)+'</code></b>'+(d.rule?'Line '+d.rule.line+': <code>'+esc(d.rule.text)+'</code>':esc(d.why))+'</li>'});
+h+='</ul>';if(P.skipped)h+='<p class="note">'+P.skipped+' line'+(P.skipped>1?'s were':' was')+' not a user-agent, allow, disallow or sitemap line and '+(P.skipped>1?'were':'was')+' ignored, as Google does.</p>';
+if(rules.some(function(r){return r.path===""}))h+='<p class="note">An empty Disallow: blocks nothing.</p>';
+$("r").innerHTML=h}
+$("go").onclick=run;
+$("ex").onclick=function(){$("t").value="User-agent: *\nDisallow: /admin/\nAllow: /admin/help\nDisallow: /*.pdf$\nDisallow: /search\n\nUser-agent: ExampleBot\nDisallow: /\n\nSitemap: https://example.com/sitemap.xml";$("ua").value="Googlebot";$("p").value="/\n/admin/settings\n/admin/help\n/files/guide.pdf\n/files/guide.pdf?v=2\n/search?q=shoes\n/robots.txt";run()};
+if(location.hash.indexOf("#r=")===0){try{var m=JSON.parse(decodeURIComponent(location.hash.slice(3)));history.replaceState(null,"",location.pathname);
+if(m.st>=400&&m.st<500){$("r").innerHTML='<p class="score">'+esc(m.u)+' answered HTTP '+esc(String(m.st))+'.</p><p class="note">Google treats a 4xx (except 429) as no robots.txt: no crawl restrictions.</p>'}
+else if(m.st>=500||m.st===429){$("r").innerHTML='<p class="score">'+esc(m.u)+' answered HTTP '+esc(String(m.st))+'.</p><p class="note">RFC 9309 says crawlers must assume everything is disallowed while robots.txt returns a server error. Google pauses crawling and uses its last copy for a while.</p>'}
+else{$("t").value=m.t;$("p").value=(m.p||"/")+"\n/";run()}$("r").scrollIntoView()}catch(e){$("r").innerHTML='<p class="score">Could not read the file from the bookmark.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(ROBOTS_BM, quote=True))
+
+
+BODIES = {"robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
