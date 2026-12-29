@@ -15,4 +15,7 @@ Rules: self-check only (your own site or browser), runs in the visitor's browser
 | T9 | Set-Cookie audit: paste several Set-Cookie lines, flag missing Secure/HttpOnly/SameSite and bad prefixes | Session cookies without flags | MDN Set-Cookie, OWASP Session Mgmt | E10, cookies | published |
 | T10 | CORS response checker: paste the preflight + response headers, see why the browser blocks it | "blocked by CORS policy" errors | MDN CORS, Fetch standard | E6, headers | published |
 | T11 | robots.txt tester: paste robots.txt and a path, see allow/deny per Google's rules | Scraping politely, blocking pages by mistake | Google Search Central robots.txt spec, RFC 9309 | E27, scraper | published |
-| T12 | Permissions-Policy builder | Turning off camera/mic/geolocation you never use | MDN Permissions-Policy | E14, templates | todo |
+| T12 | Permissions-Policy builder | Turning off camera/mic/geolocation you never use | MDN Permissions-Policy | E14, templates | published |
+| T13 | Referrer-Policy picker: see what each value sends (origin, full URL, nothing) for same-site, cross-site and HTTPS-to-HTTP links | Full URLs with tokens leaking in Referer | MDN Referrer-Policy, W3C Referrer Policy | E13, headers | todo |
+| T14 | Cache-Control checker for private pages: paste response headers, see if a logged-in page can be stored by shared caches or the back button | Account pages cached by a CDN or shared computer | MDN Cache-Control, RFC 9111 | E4, templates | todo |
+| T15 | COOP/COEP (cross-origin isolation) checker: paste headers, see if the page is isolated and which embeds would break | SharedArrayBuffer unavailable, popups breaking after COOP | MDN COOP, COEP, crossOriginIsolated | E4, headers | todo |

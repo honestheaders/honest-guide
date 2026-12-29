@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("permissions-policy-builder", "Permissions-Policy builder and checker",
+     "Pick which browser features (camera, microphone, location, USB and more) your site may use and get a Permissions-Policy header for nginx, Apache and PHP, or check the header you already send."),
     ("robots-txt-tester", "robots.txt tester (allowed or blocked, and which rule)",
      "Paste a robots.txt, a crawler name and paths. See if each path is allowed or blocked and the exact rule that decided it, following RFC 9309 and Google's rules."),
     ("cors-error-checker", "CORS error checker (why the browser blocks it)",
@@ -1007,4 +1009,65 @@ else{$("t").value=m.t;$("p").value=(m.p||"/")+"\n/";run()}$("r").scrollIntoView(
 </script>'''.replace("BOOKMARK", html.escape(ROBOTS_BM, quote=True))
 
 
-BODIES = {"robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+PP = r'''<h1>Permissions-Policy builder</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>To turn off browser features your site never uses, send for example <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>. <code>()</code> turns a feature off for your pages and every iframe; <code>self</code> keeps it for your own origin only. Pick a setting for each feature below to get the header and the lines for nginx, Apache and PHP, or paste your current header to check it. It runs only in your browser.</p></div>
+<div class="tool">
+<p style="margin:0 0 6px"><b>Set each feature</b> (leave "Not set" for features you have not decided on)</p>
+<div id="feats"></div>
+<label for="org">Other origins for "Me + these origins" (space-separated, for example a payment or video provider)</label>
+<input type="text" id="org" spellcheck="false" placeholder="https://pay.example.com https://www.youtube.com">
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Build the header</button><button class="btn ghost" id="ex" type="button">Turn off what most sites never use</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="check">Check a header you already send</h2>
+<div class="tool"><label for="p">Permissions-Policy value</label><input type="text" id="p" spellcheck="false" placeholder="camera=(), geolocation=(self &quot;https://maps.example.com&quot;)">
+<div class="row" style="margin-top:10px"><button class="btn" id="ck" type="button">Check it</button></div></div>
+<div id="r2" aria-live="polite"></div>
+<p>To read the headers your site sends now, use the <a href="BASE/tools/security-headers-checker/">security headers checker</a> (it has a one-click bookmark).</p>
+<h2 id="syntax">The syntax in short</h2>
+<ul><li><code>feature=()</code>: off for your page and all iframes. <code>feature=*</code>: on everywhere. <code>feature=self</code>: your origin only. <code>feature=(self "https://a.example.com")</code>: your origin and that one.</li>
+<li>Origins are in double quotes and separated by spaces; features are separated by commas. <code>*</code> and <code>()</code> must stand alone.</li>
+<li><code>"https://*.example.com"</code> does not match <code>https://example.com</code> itself.</li>
+<li>Turning a feature off is one-way: an iframe's <code>allow</code> attribute cannot turn it back on. To give an iframe a feature, the header must include that origin, and the iframe must ask for it, for example <code>&lt;iframe src="https://maps.example.com" allow="geolocation"&gt;</code>.</li>
+<li>The old <code>Feature-Policy</code> header used a different syntax (<code>camera 'none'</code>). Permissions-Policy replaces it; the iframe <code>allow</code> syntax stayed the same.</li></ul>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Sites whose pages or embedded widgets do use the camera, microphone, location or payments: choose "Only my site" or add the widget's origin, and test the page after the change.</li>
+<li>Browsers without support. MDN marks the header as experimental with limited availability, so treat it as an extra layer, not your only protection.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-29)</h2>
+<ul><li>MDN, Permissions-Policy header (syntax, allowlists, directive list): <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy</a></li>
+<li>MDN, Permissions Policy guide (iframes, inheritance, Feature-Policy): <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Permissions_Policy">https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Permissions_Policy</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var F=[["camera","Camera"],["microphone","Microphone"],["geolocation","Location"],["display-capture","Screen capture"],["payment","Payment Request"],["usb","USB devices"],["serial","Serial ports"],["hid","HID devices"],["bluetooth","Bluetooth"],["midi","MIDI"],["accelerometer","Accelerometer"],["gyroscope","Gyroscope"],["magnetometer","Magnetometer"],["xr-spatial-tracking","VR/AR"],["browsing-topics","Topics API (ads interests)"],["publickey-credentials-get","Passkeys / WebAuthn sign-in"],["fullscreen","Fullscreen"],["autoplay","Autoplay"],["picture-in-picture","Picture-in-picture"],["clipboard-read","Clipboard read"],["clipboard-write","Clipboard write"],["screen-wake-lock","Keep screen on"],["web-share","Web Share"],["encrypted-media","Encrypted media (DRM video)"]];
+var KNOWN="accelerometer ambient-light-sensor aria-notify attribution-reporting autoplay bluetooth browsing-topics camera captured-surface-control ch-ua-high-entropy-values clipboard-read clipboard-write compute-pressure cross-origin-isolated deferred-fetch deferred-fetch-minimal display-capture encrypted-media fullscreen gamepad geolocation gyroscope hid identity-credentials-get idle-detection language-detector language-model local-fonts local-network local-network-access loopback-network magnetometer microphone midi on-device-speech-recognition otp-credentials payment picture-in-picture private-state-token-issuance private-state-token-redemption publickey-credentials-create publickey-credentials-get screen-wake-lock serial speaker-selection storage-access summarizer translator unload usb web-app-installation web-share window-management xr-spatial-tracking".split(" ");
+$("feats").innerHTML=F.map(function(f){return '<label for="f-'+f[0]+'" style="display:block;margin-top:8px">'+f[1]+' (<code>'+f[0]+'</code>)</label><select id="f-'+f[0]+'"><option value="">Not set</option><option value="()">Off: ()</option><option value="self">Only my site: self</option><option value="list">Me + these origins</option></select>'}).join("");
+function origins(w){return $("org").value.trim().split(/\s+/).filter(Boolean).filter(function(o){var ok=/^https?:\/\/(\*\.)?[A-Za-z0-9.-]+(:\d+)?$/.test(o.replace(/\/$/,""));if(!ok)w.push(["ng","Origin "+o,"Use scheme and host only, like https://pay.example.com (no path)."]);return ok}).map(function(o){return '"'+o.replace(/\/$/,"")+'"'})}
+function build(){var w=[],parts=[],os=null;F.forEach(function(f){var v=$("f-"+f[0]).value;if(!v)return;if(v==="list"){if(os===null)os=origins(w);parts.push(f[0]+"=("+["self"].concat(os).join(" ")+")");if(!os.length)w.push(["info",f[0]+": no origins entered","Same as self. Add origins in the box above."])}else parts.push(f[0]+"="+v)});
+if(!parts.length){$("r").innerHTML='<p class="score">Choose a setting for at least one feature.</p>';return}
+var val=parts.join(", "),h='<p class="score">Your header</p><pre id="o1">Permissions-Policy: '+esc(val)+'</pre><button class="btn ghost cpb" data-t="o1" type="button">Copy</button>';
+var ng='add_header Permissions-Policy \''+val+'\' always;',ap='Header always set Permissions-Policy \''+val+'\'',ph="header('Permissions-Policy: "+val.replace(/'/g,"\\'")+"');";
+h+='<pre id="o2"># nginx (server block)\n'+esc(ng)+'\n\n# Apache (mod_headers)\n'+esc(ap)+'\n\n# PHP (before any output)\n'+esc(ph)+'</pre><button class="btn ghost cpb" data-t="o2" type="button">Copy</button>';
+if(/=\(self "/.test(val))h+='<p class="note">An iframe from one of those origins also needs <code>allow="feature"</code> on the iframe tag to get the feature.</p>';
+if(w.length)h+='<ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+esc(x[2])+'</li>'}).join("")+'</ul>';
+h+='<p class="note">After adding it, open your pages and test anything that uses these features (maps, video, sign-in, payments).</p>';
+$("r").innerHTML=h;document.querySelectorAll("#r .cpb").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText($(b.getAttribute("data-t")).textContent).then(function(){b.textContent="Copied"})}})}
+function check(){var v=$("p").value.trim().replace(/^permissions-policy\s*:\s*/i,""),w=[],seen={};if(!v){$("r2").innerHTML='<p class="score">Paste the value first.</p>';return}
+if(/'none'|'self'|;/.test(v)&&!/=/.test(v.split(/[;,]/)[0]))w.push(["ng","This looks like the old Feature-Policy syntax","Permissions-Policy uses camera=() and commas, not camera 'none' and semicolons."]);
+else v.split(",").forEach(function(e){e=e.trim();if(!e)return;var m=/^([a-z0-9-]+)\s*=\s*(.*)$/i.exec(e);if(!m){w.push(["ng","Cannot read: "+e,"Each entry is feature=allowlist, separated by commas."]);return}
+var k=m[1].toLowerCase(),a=m[2].trim();if(seen[k])w.push(["info",k+" appears twice","Keep one entry per feature."]);seen[k]=1;
+if(KNOWN.indexOf(k)<0)w.push(["info","Unknown feature: "+k,k==="interest-cohort"?"interest-cohort (FLoC) is not in MDN's current list. Remove it or use browsing-topics.":"Not in MDN's list. Check the spelling."]);
+if(a==="*"||a==="()"||a==="self"){w.push(["ok",k+"="+a,a==="()"?"Off everywhere.":a==="self"?"Your origin only.":"On for every origin, iframes included."]);return}
+if(!/^\(.*\)$/.test(a)&&!/^"[^"]+"$/.test(a)){w.push(["ng",k+"="+a,"Wrap several values in parentheses and quote origins: (self \"https://a.example.com\")."]);return}
+var items=a.replace(/^\(|\)$/g,"").trim().split(/\s+/).filter(Boolean);if(items.indexOf("*")>=0&&items.length>1)w.push(["ng",k+": * with other values","* must stand alone."]);
+items.forEach(function(x){if(x!=="self"&&x!=="src"&&x!=="*"&&!/^"https?:\/\/[^"\s]+"$/.test(x))w.push(["ng",k+": "+x,"Origins need double quotes, like \"https://a.example.com\"."]);if(x==="src")w.push(["info",k+": src","src is only used in the iframe allow attribute."])});
+if(!w.some(function(y){return y[1].indexOf(k)===0&&y[0]==="ng"}))w.push(["ok",k+"="+a,"Allowed for the listed origins."])});
+if(seen.camera===undefined&&seen.microphone===undefined&&seen.geolocation===undefined&&w.every(function(x){return x[0]!=="ng"}))w.push(["info","camera, microphone and geolocation are not set","If your site does not use them, add camera=(), microphone=(), geolocation=()."]);
+var n=w.filter(function(x){return x[0]==="ng"}).length;$("r2").innerHTML='<p class="score">'+(n?n+" problem"+(n>1?"s":""):"No syntax problems found")+'</p><ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ok"?"✓ ":x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+esc(x[2])+'</li>'}).join("")+'</ul>'}
+$("go").onclick=build;$("ck").onclick=check;
+$("ex").onclick=function(){["camera","microphone","geolocation","display-capture","payment","usb","serial","hid","bluetooth","midi","accelerometer","gyroscope","magnetometer","xr-spatial-tracking","browsing-topics"].forEach(function(k){$("f-"+k).value="()"});build()};
+})();
+</script>'''
+
+
+BODIES = {"permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
