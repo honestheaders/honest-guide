@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("referrer-policy-picker", "Referrer-Policy picker (what other sites see)",
+     "Enter one of your page addresses and pick a Referrer-Policy to see exactly what your own site, other HTTPS sites and plain HTTP sites receive, or compare all eight policies."),
     ("permissions-policy-builder", "Permissions-Policy builder and checker",
      "Pick which browser features (camera, microphone, location, USB and more) your site may use and get a Permissions-Policy header for nginx, Apache and PHP, or check the header you already send."),
     ("robots-txt-tester", "robots.txt tester (allowed or blocked, and which rule)",
@@ -1070,4 +1072,64 @@ $("ex").onclick=function(){["camera","microphone","geolocation","display-capture
 </script>'''
 
 
-BODIES = {"permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+REF_BM = ("javascript:(function(){fetch(location.href,{cache:'no-store'}).then(function(r){var m=document.querySelector('meta[name=referrer]');"
+           "window.open('https://honestheaders.github.io/honest-guide/en/tools/referrer-policy-picker/#p='+encodeURIComponent(JSON.stringify({u:location.origin+location.pathname,h:r.headers.get('referrer-policy')||'',m:m?m.getAttribute('content'):''})))})"
+           ".catch(function(e){alert('Could not read this page\\'s headers: '+e)})})()")
+
+REF = r'''<h1>Referrer-Policy picker</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>The <code>Referrer-Policy</code> header decides how much of your page's address other sites see when a visitor clicks a link or your page loads something. With no header, browsers use <code>strict-origin-when-cross-origin</code>: the full address inside your site, only <code>https://your-site/</code> to other HTTPS sites, and nothing to plain HTTP. Enter one of your page addresses and pick a policy to see exactly what each destination receives. It runs only in your browser.</p></div>
+<div class="tool">
+<label for="u">One of your page addresses (try one with a query string)</label>
+<input type="text" id="u" spellcheck="false" value="https://your-site.example/account/orders?id=12345">
+<label for="pol">Policy</label>
+<select id="pol"><option value="">Not set (browser default)</option><option>no-referrer</option><option>no-referrer-when-downgrade</option><option>origin</option><option>origin-when-cross-origin</option><option>same-origin</option><option>strict-origin</option><option selected>strict-origin-when-cross-origin</option><option>unsafe-url</option></select>
+<label for="hv">Or paste a header value (several values separated by commas are allowed)</label>
+<input type="text" id="hv" spellcheck="false" placeholder="no-referrer, strict-origin-when-cross-origin">
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Show what is sent</button><button class="btn ghost" id="cmp" type="button">Compare all policies</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="own-site">See which policy your page uses now</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">Check my Referrer-Policy</a></li>
+<li>Open a page of your site and click it. It reads the <code>Referrer-Policy</code> header and any <code>&lt;meta name="referrer"&gt;</code> tag of that page and opens this tool with them. The page address (without its query string) travels after the <code>#</code>, which browsers do not send to any server.</li></ol>
+<h2 id="choose">Which one to choose</h2>
+<ul><li><b>Most sites:</b> <code>strict-origin-when-cross-origin</code>, the default. Sending it explicitly keeps it the same in every browser.</li>
+<li><b>Addresses that contain private data</b> (order numbers, reset tokens, search terms): <code>same-origin</code> or <code>no-referrer</code>, so other sites see nothing. Better still, keep such data out of URLs.</li>
+<li><b>Avoid</b> <code>unsafe-url</code>: MDN warns it leaks the full address, query string included, even to insecure sites.</li>
+<li>One link or image only: use the <code>referrerpolicy</code> attribute on <code>&lt;a&gt;</code>, <code>&lt;img&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;script&gt;</code> or <code>&lt;link&gt;</code>, or <code>rel="noreferrer"</code> on a link.</li></ul>
+<p>All the headers worth sending, in one list: <a href="BASE/security-headers-checklist/">Security headers checklist</a>.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Sites whose partners need the full referring address (some affiliate or analytics setups). A stricter policy changes what they receive; agree with them first.</li>
+<li>It shows the browser rules, not what a particular analytics tool reports.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-30)</h2>
+<ul><li>MDN, Referrer-Policy (directives, default, examples, fallback values, other ways to set it): <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var POL=["no-referrer","no-referrer-when-downgrade","origin","origin-when-cross-origin","same-origin","strict-origin","strict-origin-when-cross-origin","unsafe-url"],DEF="strict-origin-when-cross-origin";
+function sent(p,F,T){var same=F.origin===T.origin,down=F.protocol==="https:"&&T.protocol==="http:",full=F.origin+F.pathname+F.search,org=F.origin+"/";
+switch(p){case"no-referrer":return null;case"no-referrer-when-downgrade":return down?null:full;case"origin":return org;case"origin-when-cross-origin":return same?full:org;
+case"same-origin":return same?full:null;case"strict-origin":return down?null:org;case"unsafe-url":return full;default:return same?full:(down?null:org)}}
+function dests(F){return[["A page on your own site",new URL("/other-page",F)],["Another HTTPS site",new URL("https://other-site.example/")],["A plain HTTP site",new URL("http://old-site.example/")]]}
+function effective(){var hv=$("hv").value.trim();if(!hv)return{p:$("pol").value||DEF,note:$("pol").value?"":"No policy set, so the browser default is used."};
+var vals=hv.replace(/^referrer-policy\s*:\s*/i,"").split(",").map(function(s){return s.trim().toLowerCase()}).filter(Boolean),known=vals.filter(function(v){return POL.indexOf(v)>=0}),bad=vals.filter(function(v){return POL.indexOf(v)<0});
+var n=bad.length?'Not a policy, ignored: '+bad.join(", ")+'. ':'';if(!known.length)return{p:DEF,note:n+"No valid value, so the browser default is used."};
+return{p:known[known.length-1],note:n+(known.length>1?"With several values the browser uses the last one it supports: "+known[known.length-1]+".":"")}}
+function cell(v){return v===null?'<i>nothing</i>':'<code>'+esc(v)+'</code>'}
+function show(extra){var F;try{F=new URL($("u").value.trim())}catch(e){$("r").innerHTML='<p class="score">Enter a full address starting with https://</p>';return}
+var e=effective(),D=dests(F),h=(extra||"")+'<p class="score">'+esc(e.p)+(e.p===DEF?' (the default)':'')+'</p>'+(e.note?'<p class="note">'+esc(e.note)+'</p>':'');
+h+='<table><tr><th>Destination</th><th>Referer it receives</th></tr>'+D.map(function(d){return '<tr><td>'+d[0]+'</td><td>'+cell(sent(e.p,F,d[1]))+'</td></tr>'}).join("")+'</table>';
+var leak=F.search&&sent(e.p,F,D[1][1])===F.origin+F.pathname+F.search;
+if(leak)h+='<ul class="res"><li class="ng"><b>✕ Other sites see the full address, query string included</b>Choose strict-origin-when-cross-origin, same-origin or no-referrer.</li></ul>';
+else if(e.p==="unsafe-url"||e.p==="no-referrer-when-downgrade")h+='<ul class="res"><li class="ng"><b>✕ Other sites see the full path</b>Paths can contain private information. Choose strict-origin-when-cross-origin or stricter.</li></ul>';
+h+='<pre id="o1">Referrer-Policy: '+esc(e.p)+'</pre><button class="btn ghost" id="cp" type="button">Copy</button><p class="note">Or for the whole page in HTML: <code>&lt;meta name="referrer" content="'+esc(e.p)+'"&gt;</code></p>';
+$("r").innerHTML=h;$("cp").onclick=function(){navigator.clipboard.writeText($("o1").textContent).then(function(){$("cp").textContent="Copied"})}}
+function compare(){var F;try{F=new URL($("u").value.trim())}catch(e){return show()}var D=dests(F);
+$("r").innerHTML='<p class="score">Every policy for '+esc(F.origin+F.pathname+F.search)+'</p><table><tr><th>Policy</th><th>Own site</th><th>Other HTTPS</th><th>HTTP site</th></tr>'+POL.map(function(p){return '<tr><td><code>'+p+'</code>'+(p===DEF?' (default)':'')+'</td>'+D.map(function(d){var v=sent(p,F,d[1]);return '<td>'+(v===null?'—':v===F.origin+"/"?'origin':'full')+'</td>'}).join("")+'</tr>'}).join("")+'</table><p class="note">full = address with path and query string; origin = '+esc(F.origin)+'/ only; — = nothing.</p>'}
+$("go").onclick=function(){show()};$("cmp").onclick=compare;$("pol").onchange=function(){$("hv").value="";show()};
+if(location.hash.indexOf("#p=")===0){try{var m=JSON.parse(decodeURIComponent(location.hash.slice(3)));history.replaceState(null,"",location.pathname);if(m.u)$("u").value=m.u;$("hv").value=m.h||m.m||"";
+show('<p class="note">Your page sends '+(m.h?'the header <code>Referrer-Policy: '+esc(m.h)+'</code>':'no Referrer-Policy header')+(m.m?' and a meta tag with <code>'+esc(m.m)+'</code>':'')+'.'+'</p>');$("r").scrollIntoView()}catch(e){$("r").innerHTML='<p class="score">Could not read the bookmark data.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(REF_BM, quote=True))
+
+
+BODIES = {"referrer-policy-picker": REF, "permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
