@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("cache-control-checker", "Cache-Control checker for logged-in pages",
+     "Paste the response headers of a logged-in page and see whether a CDN or proxy may store it and show it to other visitors. Runs in your browser."),
     ("referrer-policy-picker", "Referrer-Policy picker (what other sites see)",
      "Enter one of your page addresses and pick a Referrer-Policy to see exactly what your own site, other HTTPS sites and plain HTTP sites receive, or compare all eight policies."),
     ("permissions-policy-builder", "Permissions-Policy builder and checker",
@@ -1132,4 +1134,67 @@ show('<p class="note">Your page sends '+(m.h?'the header <code>Referrer-Policy: 
 </script>'''.replace("BOOKMARK", html.escape(REF_BM, quote=True))
 
 
-BODIES = {"referrer-policy-picker": REF, "permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+CACHE_BM = ("javascript:(function(){fetch(location.href,{cache:'no-store',credentials:'same-origin'}).then(function(r){var t='Checked: '+location.origin+location.pathname+'\\n';r.headers.forEach(function(v,k){t+=k+': '+v+'\\n'});"
+             "window.open('https://honestheaders.github.io/honest-guide/en/tools/cache-control-checker/#h='+encodeURIComponent(t))})"
+             ".catch(function(e){alert('Could not read this page\\'s headers: '+e)})})()")
+
+CACHE = r'''<h1>Cache-Control checker for logged-in pages</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>A page that shows one person's data should send <code>Cache-Control: private</code> (only the browser may keep it) or <code>Cache-Control: no-store</code> (nobody keeps it). Without one of them, a CDN or proxy may store the page and show it to the next visitor. Paste the response headers of a logged-in page, or click the bookmark on it, to see whether shared caches may store it. It runs only in your browser.</p></div>
+<div class="tool"><label for="h">Response headers of the page</label>
+<textarea id="h" spellcheck="false" placeholder="HTTP/2 200&#10;cache-control: max-age=600&#10;set-cookie: session=..."></textarea>
+<label style="display:block;margin:8px 0"><input style="display:inline;width:auto;margin:0 8px 0 0" type="checkbox" id="pv" checked>This page shows personal data (account, orders, messages, anything after login)</label>
+<label style="display:block;margin:8px 0"><input style="display:inline;width:auto;margin:0 8px 0 0" type="checkbox" id="au">The request carried an <code>Authorization</code> header (API with a token)</label>
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Check caching</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="own-site">Check a logged-in page of your own site</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">Check my caching</a></li>
+<li>Log in to your site, open a page with your own data, and click it. It reads the headers of that page and opens this checker with them. They travel after the <code>#</code>, which browsers do not send to any server. <code>Set-Cookie</code> lines cannot be read this way; paste them from DevTools if you want them checked.</li></ol>
+<h2 id="mean">What the directives mean</h2>
+<table><tr><th>Directive</th><th>Meaning</th></tr>
+<tr><td><code>no-store</code></td><td>No cache, private or shared, should store the response.</td></tr>
+<tr><td><code>private</code></td><td>Only a private cache (the browser) may store it.</td></tr>
+<tr><td><code>no-cache</code></td><td>Caches may store it but must check with your server before each reuse. It does not mean "don't cache".</td></tr>
+<tr><td><code>public</code></td><td>A shared cache may store it, even for requests with <code>Authorization</code>.</td></tr>
+<tr><td><code>max-age=N</code> / <code>s-maxage=N</code></td><td>Fresh for N seconds; <code>s-maxage</code> applies to shared caches only.</td></tr></table>
+<p>No <code>Cache-Control</code> at all is not safe either: MDN notes responses can still be stored and reused by heuristic caching, so every response should say what it wants. A cookie on the response does not make it private.</p>
+<p>The rest of your headers: <a href="BASE/tools/security-headers-checker/">security headers checker</a>.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Public pages, images and scripts that look the same for everyone. Those should be cached; this checker is about personal pages.</li>
+<li>It reads the headers your server sends. A CDN rule that overrides them (some CDNs can cache everything regardless) is set in the CDN's own settings; check those too.</li></ul>
+<h2 id="sources">Sources (checked 2026-12-31)</h2>
+<ul><li>MDN, Cache-Control (directives, personalized content, Authorization, preventing storing): <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control</a></li>
+<li>MDN, HTTP caching guide (private and shared caches, heuristic caching, cookies): <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching">https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function run(){var t=$("h").value,pv=$("pv").checked,au=$("au").checked,H={},w=[];
+t.split(/\r?\n/).forEach(function(l){var i=l.indexOf(":");if(i>0&&!/^\s*HTTP\//i.test(l)&&!/^Checked/.test(l)){var k=l.slice(0,i).trim().toLowerCase();(H[k]=H[k]||[]).push(l.slice(i+1).trim())}});
+if(!Object.keys(H).length){$("r").innerHTML='<p class="score">Paste the response headers first.</p>';return}
+var cc=(H["cache-control"]||[]).join(",").toLowerCase(),D={};cc.split(",").forEach(function(d){d=d.trim();if(!d)return;var m=/^([a-z-]+)(?:=\s*"?([^"]*)"?)?$/.exec(d);if(m)D[m[1]]=m[2]===undefined?true:m[2]});
+var ns=!!D["no-store"],pr=!!D["private"],pu=!!D["public"],sm="s-maxage" in D,ma="max-age" in D,nc=!!D["no-cache"],ck=!!H["set-cookie"];
+var shared=!ns&&!pr&&(pu||sm||ma||!cc||nc||(au&&(D["must-revalidate"]))),why=[];
+if(!cc)w.push([pv?"ng":"info","No Cache-Control header",pv?"Caches may still store it by heuristics. Add Cache-Control: private (or no-store).":"Say what you want explicitly, as MDN recommends."]);
+if(ns){w.push(["ok","no-store","No cache should store this page."]);var extra=Object.keys(D).filter(function(k){return k!=="no-store"});if(extra.length)w.push(["info","no-store with "+extra.join(", "),"MDN says no-store alone is enough; the others add nothing next to it."])}
+else if(pr){w.push(["ok","private","Shared caches (CDN, proxies) must not store it. The browser may keep it"+(ma?" for max-age="+D["max-age"]+" seconds":"")+"."]);if(pv)w.push(["info","On shared computers","The browser still keeps a copy. Use no-store if the page should not stay on the device at all."])}
+if(pu)w.push([pv?"ng":"ok","public",pv?"A shared cache may store this personal page and serve it to other visitors. Use private or no-store.":"Shared caches may store it."]);
+if(sm&&!pr&&!ns)w.push([pv?"ng":"info","s-maxage="+D["s-maxage"],pv?"Tells shared caches how long to keep it. Remove it from personal pages.":"Freshness for shared caches."]);
+if(ma&&!pr&&!ns&&!pu)w.push([pv?"ng":"ok","max-age="+D["max-age"]+" without private",pv?"Without private, a shared cache may store it. Add private, or use no-store.":"Fresh for "+D["max-age"]+" seconds."]);
+if(nc&&!pr&&!ns)w.push([pv?"ng":"info","no-cache without private",pv?"no-cache does not mean \u201cdon\u2019t cache\u201d: caches may store the page and revalidate it. Use private or no-store.":"Stored, but checked with the server before each reuse."]);
+if(au&&(pu||sm||D["must-revalidate"])&&!pr&&!ns)w.push(["ng","Authorization request with "+[pu?"public":"",sm?"s-maxage":"",D["must-revalidate"]?"must-revalidate":""].filter(Boolean).join(", "),"Responses to Authorization requests are kept out of shared caches unless these directives unlock it. Remove them or add private."]);
+if(ck&&!pr&&!ns&&pv)w.push(["ng","Set-Cookie on a response that is not private","A cookie alone does not make the response private. Add Cache-Control: private or no-store."]);
+if(H["expires"]&&ma)w.push(["info","Expires and max-age","max-age is preferred when both are present."]);
+if(H["pragma"]&&!cc)w.push(["info","Only Pragma: "+H["pragma"][0],"Use Cache-Control; Pragma is the old HTTP/1.0 way."]);
+var bad=w.filter(function(x){return x[0]==="ng"}).length;
+var h='<p class="score">'+(pv?(bad?"Shared caches may store this personal page":"Shared caches should not store this page"):"How caches treat this page")+'</p>'+(cc?'<p class="note">Cache-Control: <code>'+esc(cc)+'</code></p>':'');
+h+='<ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ok"?"✓ ":x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+esc(x[2])+'</li>'}).join("")+'</ul>';
+if(pv&&bad)h+='<p class="score">Send this on personal pages</p><pre id="fx">Cache-Control: private, no-cache</pre><p class="note">Or, if the page must not stay in the browser either: <code>Cache-Control: no-store</code>. After changing it, purge any copies your CDN already stored: no-store does not delete responses already in a cache.</p>';
+$("r").innerHTML=h}
+$("go").onclick=run;
+$("ex").onclick=function(){$("h").value="HTTP/2 200\ncontent-type: text/html\ncache-control: public, max-age=600\nset-cookie: session=x; HttpOnly; Secure";$("pv").checked=true;$("au").checked=false;run()};
+if(location.hash.indexOf("#h=")===0){try{$("h").value=decodeURIComponent(location.hash.slice(3));history.replaceState(null,"",location.pathname);run();$("r").scrollIntoView()}catch(e){$("r").innerHTML='<p class="score">Could not read the headers from the bookmark.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(CACHE_BM, quote=True))
+
+
+BODIES = {"cache-control-checker": CACHE, "referrer-policy-picker": REF, "permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
