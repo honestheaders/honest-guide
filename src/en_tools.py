@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("coop-coep-checker", "COOP/COEP checker (cross-origin isolation)",
+     "Paste your page's response headers to see whether it is cross-origin isolated (needed for SharedArrayBuffer), what may break, and which cross-origin files need a CORP header. Runs in your browser."),
     ("cache-control-checker", "Cache-Control checker for logged-in pages",
      "Paste the response headers of a logged-in page and see whether a CDN or proxy may store it and show it to other visitors. Runs in your browser."),
     ("referrer-policy-picker", "Referrer-Policy picker (what other sites see)",
@@ -1197,4 +1199,63 @@ if(location.hash.indexOf("#h=")===0){try{$("h").value=decodeURIComponent(locatio
 </script>'''.replace("BOOKMARK", html.escape(CACHE_BM, quote=True))
 
 
-BODIES = {"cache-control-checker": CACHE, "referrer-policy-picker": REF, "permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+COOP_BM = ("javascript:(function(){var o=location.origin,E=[];document.querySelectorAll('script[src],img[src],iframe[src],link[rel~=stylesheet][href],video[src],audio[src],source[src]').forEach(function(e){var u=e.src||e.href;try{var x=new URL(u,location.href);if(/^https?:/.test(x.protocol)&&x.origin!==o&&E.length<40)E.push([e.tagName.toLowerCase(),x.href.slice(0,160),e.hasAttribute('crossorigin')?1:0])}catch(_){}});"
+            "fetch(location.href,{cache:'no-store',credentials:'same-origin'}).then(function(r){var h='';['cross-origin-opener-policy','cross-origin-embedder-policy','permissions-policy'].forEach(function(k){var v=r.headers.get(k);if(v!==null)h+=k+': '+v+'\\n'});"
+            "window.open('https://honestheaders.github.io/honest-guide/en/tools/coop-coep-checker/#x='+encodeURIComponent(JSON.stringify({u:o+location.pathname,h:h,i:window.crossOriginIsolated===true,e:E})))})"
+            ".catch(function(e){alert('Could not read this page\\'s headers: '+e)})})()")
+
+COOP = r'''<h1>COOP/COEP checker (cross-origin isolation)</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>A page is cross-origin isolated only when it sends both <code>Cross-Origin-Opener-Policy: same-origin</code> and <code>Cross-Origin-Embedder-Policy: require-corp</code> (or <code>credentialless</code>). Only then can it use <code>SharedArrayBuffer</code>. Paste your page's response headers to see whether it is isolated and what may break, or click the bookmark on your own page to also list the cross-origin files it embeds. It runs only in your browser.</p></div>
+<div class="tool"><label for="h">Response headers of your page</label>
+<textarea id="h" spellcheck="false" placeholder="cross-origin-opener-policy: same-origin&#10;cross-origin-embedder-policy: require-corp"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Check isolation</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="own-site">Check your own page</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">Check my isolation</a></li>
+<li>Open a page of your own site and click it. It reads the page's COOP, COEP and Permissions-Policy headers, the browser's own <code>crossOriginIsolated</code> value, and up to 40 cross-origin scripts, images, frames, styles and media on the page, then opens this checker. The data travels after the <code>#</code>, which browsers do not send to any server.</li></ol>
+<h2 id="values">The values</h2>
+<table><tr><th>Header</th><th>Value and effect</th></tr>
+<tr><td>COOP</td><td><code>unsafe-none</code> (default): shares its browsing context group with any document. <code>same-origin-allow-popups</code>: like same-origin, but popups it opens with <code>window.open()</code> that use <code>unsafe-none</code> stay connected. <code>same-origin</code>: only same-origin documents with the same COOP share the group; needed for isolation.</td></tr>
+<tr><td>COEP</td><td><code>unsafe-none</code> (default): loads any cross-origin file. <code>require-corp</code>: cross-origin files loaded without CORS must send a <code>Cross-Origin-Resource-Policy</code> header that allows it. <code>credentialless</code>: those files load without cookies instead.</td></tr>
+<tr><td>CORP (on the embedded file)</td><td><code>same-origin</code>, <code>same-site</code>, or <code>cross-origin</code> (any site may embed it).</td></tr></table>
+<p>To keep a cross-origin file under <code>require-corp</code>, its server sends <code>Cross-Origin-Resource-Policy: cross-origin</code>, or you load it with CORS (the <code>crossorigin</code> attribute, and the server allows your origin).</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Sites that do not need <code>SharedArrayBuffer</code>, precise timers or memory measurement. Isolation is then optional, and <code>require-corp</code> can block ads, maps and embeds you rely on.</li>
+<li>It cannot see the CORP headers of other sites' files; it lists them so you can check each one.</li></ul>
+<h2 id="sources">Sources (checked 2027-01-01)</h2>
+<ul><li>MDN, Cross-Origin-Opener-Policy: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy</a></li>
+<li>MDN, Cross-Origin-Embedder-Policy: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</a></li>
+<li>MDN, Window.crossOriginIsolated: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated">https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated</a></li>
+<li>MDN, Cross-Origin-Resource-Policy: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Resource-Policy">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Resource-Policy</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var X=null;
+function run(){var H={},w=[];$("h").value.split(/\r?\n/).forEach(function(l){var i=l.indexOf(":");if(i>0){var k=l.slice(0,i).trim().toLowerCase();(H[k]=H[k]||[]).push(l.slice(i+1).trim())}});
+function tok(k){var a=H[k];if(!a)return {v:"",n:0};var v=a.join(",").split(";")[0].trim().toLowerCase();return {v:v,n:a.length,raw:a.join(", ")}}
+var co=tok("cross-origin-opener-policy"),ce=tok("cross-origin-embedder-policy");
+var coV=co.v||"unsafe-none",ceV=ce.v||"unsafe-none";
+if(ce.n>1||/,/.test(ce.v)){w.push(["ng","COEP set more than once or with several values","Browsers then treat it as unsafe-none. Send one value."]);ceV="unsafe-none"}
+if(co.v&&["unsafe-none","same-origin-allow-popups","same-origin","noopener-allow-popups"].indexOf(co.v)<0)w.push(["ng","Unknown COOP value: "+co.v,"Use same-origin for isolation."]);
+if(ce.v&&["unsafe-none","require-corp","credentialless"].indexOf(ceV)<0){w.push(["ng","Unknown COEP value: "+ce.v,"Use require-corp or credentialless."]);ceV="unsafe-none"}
+var okO=coV==="same-origin",okE=ceV==="require-corp"||ceV==="credentialless";
+w.push([okO?"ok":"ng","COOP: "+coV+(co.v?"":" (no header)"),okO?"Opener isolation is on.":"Isolation needs Cross-Origin-Opener-Policy: same-origin."+(coV==="same-origin-allow-popups"?" same-origin-allow-popups is not enough.":"")]);
+w.push([okE?"ok":"ng","COEP: "+ceV+(ce.v?"":" (no header)"),okE?(ceV==="credentialless"?"Cross-origin files without CORS load without cookies.":"Cross-origin files without CORS must send a CORP header that allows embedding."):"Isolation needs Cross-Origin-Embedder-Policy: require-corp or credentialless."]);
+var pp=(H["permissions-policy"]||[]).join(",");if(/cross-origin-isolated\s*=\s*\(\s*\)/i.test(pp))w.push(["ng","Permissions-Policy blocks cross-origin-isolated","Remove cross-origin-isolated=() or the page stays non-isolated."]);
+if(okO)w.push(["info","Popups and OAuth windows","With same-origin, a cross-origin popup you open (or that opened you) loses the window.opener link. Payment or sign-in popups that post back through window.opener can stop working; test them."]);
+var iso=okO&&okE&&!/cross-origin-isolated\s*=\s*\(\s*\)/i.test(pp);
+var h='<p class="score">'+(iso?"Isolated: SharedArrayBuffer should be available":"Not cross-origin isolated")+'</p>';
+if(X){h+='<p class="note">Page: <code>'+esc(X.u)+'</code>. The browser reported crossOriginIsolated = <b>'+(X.i?"true":"false")+'</b>.</p>';if(X.i!==iso)w.push(["info","Headers and the browser disagree","The browser's own value wins. A header may differ between the page load and this fetch, or a parent frame may not be isolated."])}
+h+='<ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ok"?"✓ ":x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+esc(x[2])+'</li>'}).join("")+'</ul>';
+if(!iso)h+='<p class="score">Headers to add</p><pre>Cross-Origin-Opener-Policy: same-origin\nCross-Origin-Embedder-Policy: require-corp</pre><p class="note">nginx: <code>add_header Cross-Origin-Opener-Policy "same-origin" always;</code> and the same for COEP. Apache: <code>Header always set Cross-Origin-Opener-Policy "same-origin"</code>. Try it on a test page first: embeds without CORP will stop loading.</p>';
+if(X&&X.e){if(!X.e.length)h+='<p class="note">No cross-origin scripts, images, frames, styles or media were found on the page.</p>';else{h+='<p class="score">Cross-origin files on the page ('+X.e.length+')</p><p class="note">With require-corp, each one loaded without <code>crossorigin</code> needs <code>Cross-Origin-Resource-Policy: cross-origin</code> from its server. Frames need their own COEP too. With credentialless they load without cookies.</p><table><tr><th>Tag</th><th>File</th></tr>'+X.e.map(function(e){return '<tr><td>'+esc(e[0])+(e[2]?' (crossorigin)':'')+'</td><td style="word-break:break-all">'+esc(e[1])+'</td></tr>'}).join("")+'</table>'}}
+$("r").innerHTML=h}
+$("go").onclick=run;
+$("ex").onclick=function(){X=null;$("h").value="cross-origin-opener-policy: same-origin-allow-popups\ncross-origin-embedder-policy: require-corp";run()};
+if(location.hash.indexOf("#x=")===0){try{X=JSON.parse(decodeURIComponent(location.hash.slice(3)));$("h").value=X.h||"";history.replaceState(null,"",location.pathname);run();$("r").scrollIntoView()}catch(e){$("r").innerHTML='<p class="score">Could not read the data from the bookmark.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(COOP_BM, quote=True))
+
+
+BODIES = {"coop-coep-checker": COOP, "cache-control-checker": CACHE, "referrer-policy-picker": REF, "permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
