@@ -3,6 +3,8 @@ Every rule shown by a tool comes from the sources listed on its page (checked da
 import html
 
 TOOLS = [
+    ("clickjacking-checker", "Clickjacking checker (X-Frame-Options and frame-ancestors)",
+     "Paste your page's response headers to see which sites can load it in a frame, what is ignored (ALLOW-FROM, meta tags, report-only) and the line to add. Runs in your browser."),
     ("coop-coep-checker", "COOP/COEP checker (cross-origin isolation)",
      "Paste your page's response headers to see whether it is cross-origin isolated (needed for SharedArrayBuffer), what may break, and which cross-origin files need a CORP header. Runs in your browser."),
     ("cache-control-checker", "Cache-Control checker for logged-in pages",
@@ -1258,4 +1260,72 @@ if(location.hash.indexOf("#x=")===0){try{X=JSON.parse(decodeURIComponent(locatio
 </script>'''.replace("BOOKMARK", html.escape(COOP_BM, quote=True))
 
 
-BODIES = {"coop-coep-checker": COOP, "cache-control-checker": CACHE, "referrer-policy-picker": REF, "permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
+FRAME_BM = ("javascript:(function(){fetch(location.href,{cache:'no-store',credentials:'same-origin'}).then(function(r){var h='';['x-frame-options','content-security-policy','content-security-policy-report-only'].forEach(function(k){var v=r.headers.get(k);if(v!==null)h+=k+': '+v+'\\n'});"
+             "var m=[];document.querySelectorAll('meta[http-equiv]').forEach(function(e){var k=(e.getAttribute('http-equiv')||'').toLowerCase();if(k==='x-frame-options'||(k==='content-security-policy'&&/frame-ancestors/i.test(e.content)))m.push(k)});"
+             "window.open('https://honestheaders.github.io/honest-guide/en/tools/clickjacking-checker/#x='+encodeURIComponent(JSON.stringify({u:location.origin+location.pathname,h:h,m:m})))})"
+             ".catch(function(e){alert('Could not read this page\\'s headers: '+e)})})()")
+
+FRAME = r'''<h1>Clickjacking checker (X-Frame-Options and frame-ancestors)</h1>
+<div class="answer"><p class="ah">SHORT ANSWER</p><p>To stop other sites from loading your page in a hidden frame, send <code>Content-Security-Policy: frame-ancestors 'self'</code> (or <code>'none'</code>) as an HTTP header, with <code>X-Frame-Options: SAMEORIGIN</code> (or <code>DENY</code>) for old browsers. Paste your page's response headers, or click the bookmark on your own page, to see who can frame it and get the line to add. It runs only in your browser.</p></div>
+<div class="tool"><label for="h">Response headers of your page</label>
+<textarea id="h" spellcheck="false" placeholder="x-frame-options: SAMEORIGIN&#10;content-security-policy: default-src 'self'; frame-ancestors 'self'"></textarea>
+<label for="o">Your page's origin (optional, for 'self')</label><input id="o" placeholder="https://www.example.com">
+<div class="row" style="margin-top:10px"><button class="btn" id="go" type="button">Check framing</button><button class="btn ghost" id="ex" type="button">Try an example</button></div></div>
+<div id="r" aria-live="polite"></div>
+<h2 id="own-site">Check your own page</h2>
+<ol><li>On a computer, drag this link to your bookmarks bar: <a class="btn ghost" href="BOOKMARK">Check my framing</a></li>
+<li>Open a page of your own site (a login, account or payment page is a good start) and click it. It reads that page's <code>X-Frame-Options</code> and CSP headers, notes any <code>&lt;meta&gt;</code> tags that try to do the same, and opens this checker. The data travels after the <code>#</code>, which browsers do not send to any server.</li></ol>
+<h2 id="rules">The rules it uses</h2>
+<table><tr><th>Setting</th><th>Effect</th></tr>
+<tr><td><code>frame-ancestors 'none'</code></td><td>No site may embed the page (like <code>X-Frame-Options: DENY</code>).</td></tr>
+<tr><td><code>frame-ancestors 'self'</code></td><td>Only your own origin may embed it.</td></tr>
+<tr><td><code>frame-ancestors https://a.example</code></td><td>Only the listed sources. Every ancestor frame must match.</td></tr>
+<tr><td><code>X-Frame-Options: DENY</code> / <code>SAMEORIGIN</code></td><td>No frames / only when all ancestor frames have the same origin.</td></tr>
+<tr><td><code>X-Frame-Options: ALLOW-FROM</code></td><td>Obsolete. Modern browsers ignore the whole header, so the page is open to framing.</td></tr>
+<tr><td>Either one in a <code>&lt;meta&gt;</code> tag</td><td>No effect. They work only as HTTP headers.</td></tr></table>
+<p>When an enforced CSP has <code>frame-ancestors</code>, browsers ignore <code>X-Frame-Options</code>. <code>frame-ancestors</code> does not fall back to <code>default-src</code>, so <code>default-src 'none'</code> alone still allows framing. Browsers honor only one <code>X-Frame-Options</code> header with one value. Your other headers: <a href="BASE/tools/security-headers-checker/">security headers checker</a>, <a href="BASE/tools/csp-builder/">CSP builder</a>.</p>
+<h2 id="not-for">Who this is not for</h2>
+<ul><li>Pages made to be embedded by other sites (widgets, video players, embeddable forms). List the sites that may embed them in <code>frame-ancestors</code> instead of blocking all.</li>
+<li>It checks headers only. OWASP notes that framing headers do not stop every trick (for example double-click attacks on a top-level window); confirm important actions, such as payments, with a second step.</li></ul>
+<h2 id="sources">Sources (checked 2027-01-02)</h2>
+<ul><li>MDN, X-Frame-Options: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options</a></li>
+<li>MDN, CSP frame-ancestors: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors">https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors</a></li>
+<li>OWASP, Clickjacking Defense Cheat Sheet: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html</a></li></ul>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var X=null;
+function fa(pol){var out=null;pol.split(";").forEach(function(d){d=d.trim();var m=/^frame-ancestors(?:\s+(.*))?$/i.exec(d);if(m&&out===null)out=(m[1]||"").trim().split(/\s+/).filter(Boolean)});return out}
+function run(){var H={},w=[],org=$("o").value.trim().replace(/\/+$/,"");
+$("h").value.split(/\r?\n/).forEach(function(l){var i=l.indexOf(":");if(i>0){var k=l.slice(0,i).trim().toLowerCase();(H[k]=H[k]||[]).push(l.slice(i+1).trim())}});
+var lists=[];(H["content-security-policy"]||[]).forEach(function(v){v.split(",").forEach(function(p){var f=fa(p);if(f)lists.push(f)})});
+var ro=[];(H["content-security-policy-report-only"]||[]).forEach(function(v){var f=fa(v);if(f)ro.push(f)});
+var level="open",who="Any site";
+if(lists.length){var none=false,any=false,hosts=[];
+lists.forEach(function(l){var low=l.map(function(s){return s.toLowerCase()});if(!l.length||low.indexOf("'none'")>=0)none=true;else if(low.some(function(s){return s==="*"||s==="https:"||s==="http:"||s==="https://*"}))any=true;else hosts.push(l)});
+if(none){level="none";who="No site"}else if(!hosts.length){level="open";who="Any site (the list allows every site)"}else{var all=hosts.map(function(l){return l.join(" ")});level=all.every(function(s){return s.toLowerCase()==="'self'"})?"self":"list";who=level==="self"?"Only your own origin"+(org?" ("+org+")":""):"Only: "+all.join(" and ")}
+w.push([level==="open"?"ng":"ok","CSP frame-ancestors: "+lists.map(function(l){return l.join(" ")||"(empty = 'none')"}).join(" / "),level==="open"?"This list lets every site frame the page. Use 'self' or 'none'.":"Browsers use this and ignore X-Frame-Options."+(lists.length>1?" Several policies: every one must allow the embedder.":"")]);
+if(level==="list")hosts.forEach(function(l){l.forEach(function(s){if(/^http:/i.test(s))w.push(["ng","Plain http source: "+s,"Use https:// sources."]);if(/\*\./.test(s))w.push(["info","Wildcard "+s,"Every subdomain matching it may frame the page. Make sure you control them all."])})})}
+var xfo=H["x-frame-options"]||[],xv=xfo.join(",").trim().toUpperCase();
+if(xfo.length){if(xfo.length>1||/,/.test(xv))w.push(["ng","X-Frame-Options sent more than once or with several values ("+xv+")","Browsers honor only one header with one value. Send a single DENY or SAMEORIGIN."]);
+else if(/^ALLOW-FROM/.test(xv))w.push(["ng","X-Frame-Options: ALLOW-FROM","Obsolete: modern browsers ignore the whole header. Use frame-ancestors with the sites you allow."]);
+else if(xv==="DENY"||xv==="SAMEORIGIN"){w.push(["ok","X-Frame-Options: "+xv,lists.length?"Kept as a fallback for older browsers.":"No frames"+(xv==="SAMEORIGIN"?" except from your own origin":"")+". Add frame-ancestors too."]);if(!lists.length){level=xv==="DENY"?"none":"self";who=xv==="DENY"?"No site":"Only your own origin"}}
+else w.push(["ng","Unknown X-Frame-Options value: "+xv,"Use DENY or SAMEORIGIN."])}
+if(!lists.length&&!(xv==="DENY"||xv==="SAMEORIGIN")&&!xfo.length)w.push(["ng","No frame-ancestors and no X-Frame-Options","Any site can load this page in a frame."]);
+else if(!lists.length&&(xv==="DENY"||xv==="SAMEORIGIN")&&xfo.length===1){}else if(!lists.length)w.push(["ng","No working framing protection","Any site can load this page in a frame."]);
+if(ro.length)w.push(["info","frame-ancestors in Content-Security-Policy-Report-Only","Report-only policies do not block anything. Move it to Content-Security-Policy."]);
+var dsn=(H["content-security-policy"]||[]).join(";");if(!lists.length&&/default-src/i.test(dsn))w.push(["info","default-src does not cover framing","frame-ancestors does not fall back to default-src. Add it on its own."]);
+if(X&&X.m&&X.m.length)w.push(["info","Found in <meta>: "+X.m.join(", "),"Meta tags have no effect on framing. Send it as an HTTP header."]);
+var h='<p class="score">Who can frame this page: '+esc(who)+'</p>';if(X)h+='<p class="note">Page: <code>'+esc(X.u)+'</code></p>';
+h+='<ul class="res">'+w.map(function(x){return '<li class="'+x[0]+'"><b>'+(x[0]==="ok"?"✓ ":x[0]==="ng"?"✕ ":"△ ")+esc(x[1])+'</b>'+esc(x[2])+'</li>'}).join("")+'</ul>';
+if(w.some(function(x){return x[0]==="ng"}))h+='<p class="score">Lines to send</p><pre>Content-Security-Policy: frame-ancestors \'self\'\nX-Frame-Options: SAMEORIGIN</pre><p class="note">nginx: <code>add_header X-Frame-Options "SAMEORIGIN" always;</code> Apache: <code>Header always set X-Frame-Options "SAMEORIGIN"</code>. If you already send a CSP, add <code>frame-ancestors \'self\'</code> to it. Use <code>\'none\'</code> and <code>DENY</code> if even your own pages never frame it.</p>';
+$("r").innerHTML=h}
+$("go").onclick=run;
+$("ex").onclick=function(){X=null;$("h").value="x-frame-options: ALLOW-FROM https://partner.example\ncontent-security-policy: default-src 'self'";run()};
+if(location.hash.indexOf("#x=")===0){try{X=JSON.parse(decodeURIComponent(location.hash.slice(3)));$("h").value=X.h||"";try{$("o").value=new URL(X.u).origin}catch(_){}history.replaceState(null,"",location.pathname);run();$("r").scrollIntoView()}catch(e){$("r").innerHTML='<p class="score">Could not read the data from the bookmark.</p>'}}
+})();
+</script>'''.replace("BOOKMARK", html.escape(FRAME_BM, quote=True))
+
+
+BODIES = {"clickjacking-checker": FRAME, "coop-coep-checker": COOP, "cache-control-checker": CACHE, "referrer-policy-picker": REF, "permissions-policy-builder": PP, "robots-txt-tester": ROBOTS, "cors-error-checker": CORSCHK, "set-cookie-audit": AUDIT, "hsts-preload-checker": HSTS, "security-txt-generator": SECTXT, "certificate-expiry-reminder": CERT, "sri-hash-generator": SRI, "csp-builder": CSP, "mixed-content-finder": MIXED, "php-version-checker": PHPCHECK, "security-headers-checker": CHECKER, "set-cookie-builder": COOKIE, "xpath-tester": XPATH, "cookie-converter": CONVERTER}
